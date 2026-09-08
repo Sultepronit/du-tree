@@ -39,7 +39,6 @@ export type DataNode = {
     nlink?: number
     isNeglected?: true
     content?: DataNode[]
-    // contentCount?: number
 }
 
 export type DataBranch = {
@@ -47,6 +46,7 @@ export type DataBranch = {
     size?: number
     temp?: number
     locked?: number
+    isRemoved?:
     content?: DataNode[]
     contentCount?: number
     isFiltered?: true

@@ -284,7 +284,13 @@ async function addMore(button: HTMLButtonElement) {
 
 async function unfoldDir(target: HTMLElement) {
     const l = target.classList
-    if (l.contains("itself") || l.contains("link") || l.contains("unavailable")) return
+    if (
+        l.contains("itself") ||
+        l.contains("link") ||
+        l.contains("unavailable") ||
+        l.contains("removed")
+    )
+        return
 
     const shoot = target.closest("div.shoot") as HTMLDivElement
     const dataset = shoot?.dataset
@@ -295,13 +301,18 @@ async function unfoldDir(target: HTMLElement) {
 
         const path = dataset.path ? `${dataset.path}/${dataset.name}` : dataset.name
 
-        // const data = (await doFetch("/dir", { path, pages: 1 })) as DataNode
         const data = (await doFetch("/dir", {
             path,
             limit: baceLimit,
             filters: getFilters()
         })) as DataBranch
         console.log("dir:", data)
+
+        if (data.isRemoved) {
+            target.classList.remove("pending", "unfold")
+            target.classList.add("removed")
+            return
+        }
 
         if (dataset.name !== data.name) {
             // orphans of reseted entry!

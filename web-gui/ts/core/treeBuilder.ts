@@ -34,7 +34,7 @@ function genFilteredOutName(count: number) {
 }
 
 export function createBranch(data: DataBranch, prePath: string): DocumentFragment {
-    console.log("new branch:", data)
+    // console.log("new branch:", data)
     const templ = document.createElement("template")
     if (!data?.content) {
         if (data?.hiddenItems) {
@@ -182,6 +182,7 @@ function selectElements(viewBranch: ViewBranch, dataBranch: DataBranch) {
     if (viewBranch.ul) return
 
     viewBranch.ul = treeBlock.querySelector(`ul[data-path="${dataBranch.name}"]`)
+    if (!viewBranch.ul) return
 
     viewBranch.store = new DocumentFragment()
 
@@ -245,6 +246,7 @@ export function updateBranch(inputData: DataBranch, newData = true) {
     const filtered = filterBranchCont(inputData)
     branch.filtered = filtered.content
     let actual = filtered.content
+    // console.log(filtered)
 
     if (newData) {
         branch.size = inputData.size
@@ -253,6 +255,7 @@ export function updateBranch(inputData: DataBranch, newData = true) {
     }
 
     selectElements(branch, inputData)
+    if (!branch.ul) return
 
     branch.ul.style.display = "none"
 

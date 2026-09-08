@@ -4,6 +4,8 @@ import (
 	"du-tree/internal/helpers"
 	"du-tree/internal/models"
 	"errors"
+	"fmt"
+	"os"
 	"strings"
 )
 
@@ -55,6 +57,10 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 		data.viewMu.Unlock()
 		files, dirs, err := getDirCont(baseReq.Path+path, baseReq.Options)
 		if err != nil {
+			if os.IsNotExist(err) {
+				fmt.Println(baseReq.Path+path, "not exist!")
+				return &models.Branch{IsRemoved: true}, nil
+			}
 			return nil, err
 		}
 		data.viewMu.Lock()
