@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 )
 
 func getBranch(path string) *viewNode {
@@ -22,7 +23,8 @@ func getBranch(path string) *viewNode {
 		if next, prs := target.Branches[name]; prs {
 			target = next
 		} else {
-			// the parget is parent of the branch we need
+			// the branch we need is not present
+			// but the last target is it's parent
 			for _, dir := range target.Dirs {
 				if dir.Name == name {
 					// create branches if not exist
@@ -51,6 +53,11 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 		data.viewMu.Unlock()
 		return nil, errors.New("the branch does not exist")
 	}
+
+	for branch.Temp > 1 {
+		fmt.Println("dev: branch is not ready!")
+		time.Sleep(time.Millisecond * 10)
+	}
 	// fmt.Println("branch:", branch)
 
 	if branch.Files == nil {
@@ -65,6 +72,8 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 		}
 		data.viewMu.Lock()
 		branch.Files = files
+		// branch.Dirs = []*dirNode{}
+		// helpers.TempPrinAsJson(branch)
 		prepareViewDirs(dirs, branch)
 	}
 

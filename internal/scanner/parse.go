@@ -9,8 +9,9 @@ func prepareViewDirs(times map[string]int64, node *viewNode) {
 	// if len(times) == 0 {
 	// 	return
 	// }
-
+	// times = map[string]int64{}
 	node.ViewDirs = make([]viewDir, len(node.Dirs))
+	// node.ViewDirs = make([]viewDir, 0)
 	data.scanMu.RLock()
 	defer data.scanMu.RUnlock()
 	for i, d := range node.Dirs {

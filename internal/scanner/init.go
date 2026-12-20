@@ -87,7 +87,7 @@ func Init(req models.Request) (*models.Branch, error) {
 	}()
 
 	// helpers.TempPrinAsJson(data.scanTree)
-	time.Sleep(time.Millisecond * 100)
+	// time.Sleep(time.Millisecond * 100)
 	return PresentDir("", req)
 }
 
