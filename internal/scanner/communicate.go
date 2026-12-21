@@ -10,11 +10,63 @@ import (
 	"time"
 )
 
+func createBranch(target *viewNode, name string) *viewNode {
+	fmt.Printf("dev! creating: [%s]\n", name)
+	for _, dir := range target.Dirs {
+		if dir.Name == name {
+
+			// create branches if not exist
+			if target.Branches == nil {
+				target.Branches = make(map[string]*viewNode)
+			}
+
+			// create the target we need
+			target.Branches[name] = &viewNode{
+				dirNode: dir,
+			}
+
+			target = target.Branches[name]
+			break
+		}
+	}
+
+	growBranch(target)
+
+	return target
+}
+
+func growBranch(brach *viewNode) {
+	for {
+		data.scanMu.RLock()
+		fmt.Println("dev! scan mu lock!")
+		ready := brach.Temp < 2
+		data.scanMu.RUnlock()
+
+		if ready {
+			break
+		}
+
+		fmt.Println("dev! branch is not ready! (0)")
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func getStem() *viewNode {
+	target := data.viewTree
+	growBranch(target)
+	return target
+}
+
 func getBranch(path string) *viewNode {
+	// fmt.Println("dev!", path == "")
+	if path == "" {
+		return getStem()
+	}
+
 	parts := strings.Split(path, "/")
 	target := data.viewTree
 	// fmt.Println(target)
-	if target == nil {
+	if target == nil { // do we need this?
 		return nil
 	}
 
@@ -23,23 +75,22 @@ func getBranch(path string) *viewNode {
 		if next, prs := target.Branches[name]; prs {
 			target = next
 		} else {
-			// the branch we need is not present
-			// but the last target is it's parent
-			for _, dir := range target.Dirs {
-				if dir.Name == name {
-					// create branches if not exist
-					if target.Branches == nil {
-						target.Branches = make(map[string]*viewNode)
-					}
-					// create the target we need
-					target.Branches[name] = &viewNode{
-						dirNode: dir,
-					}
-					// set the target
-					target = target.Branches[name]
-					break
-				}
-			}
+			target = createBranch(target, name)
+			// for _, dir := range target.Dirs {
+			// 	if dir.Name == name {
+			// 		// create branches if not exist
+			// 		if target.Branches == nil {
+			// 			target.Branches = make(map[string]*viewNode)
+			// 		}
+			// 		// create the target we need
+			// 		target.Branches[name] = &viewNode{
+			// 			dirNode: dir,
+			// 		}
+			// 		// set the target
+			// 		target = target.Branches[name]
+			// 		break
+			// 	}
+			// }
 		}
 	}
 	return target
@@ -54,10 +105,27 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 		return nil, errors.New("the branch does not exist")
 	}
 
-	for branch.Temp > 1 {
-		fmt.Println("dev: branch is not ready!")
-		time.Sleep(time.Millisecond * 10)
-	}
+	// data.scanMu.RLock()
+	// for branch.Temp > 1 {
+	// 	data.scanMu.RUnlock()
+	// 	fmt.Println("dev: branch is not ready!")
+	// 	time.Sleep(time.Millisecond * 10)
+	// 	data.scanMu.RLock()
+	// }
+	// data.scanMu.RUnlock()
+
+	// for {
+	// 	data.scanMu.RLock()
+	// 	ready := branch.Temp < 2
+	// 	data.scanMu.RUnlock()
+
+	// 	if ready {
+	// 		break
+	// 	}
+
+	// 	fmt.Println("dev! branch is not ready!")
+	// 	time.Sleep(10 * time.Millisecond)
+	// }
 	// fmt.Println("branch:", branch)
 
 	if branch.Files == nil {
