@@ -42,19 +42,27 @@ func Init(req models.Request) (*models.Branch, error) {
 	data.viewMu.Lock()
 	data.inodesMu.Lock()
 
+	waited1 = 0
+	waited = 0
+	waited3 = 0
+
 	if data.cancel != nil {
 		log.Println("Previous scan is still running!")
 		// return?
+		return nil, nil
 	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	data.cancel = cancel
 
 	data.request = req
 
-	data.devInodes = make(map[uint64]map[uint64]string)
 	data.scanTree = &dirNode{Temp: 2}
+	data.devInodes = make(map[uint64]map[uint64]string)
 	data.viewTree = &viewNode{dirNode: data.scanTree}
+
+	data.hasStem = false
+	data.isCanceled = false
+
+	ctx, cancel := context.WithCancel(context.Background())
+	data.cancel = cancel
 
 	if req.Options.BlockSize || req.Options.OneFS {
 		rootSize, err := getRoot(req.Path)
@@ -76,11 +84,13 @@ func Init(req models.Request) (*models.Branch, error) {
 			fmt.Println("init/scanDir:", err)
 		}
 
-		data.scanMu.Lock()
+		// data.scanMu.Lock()
+		data.viewMu.Lock()
 		data.cancel = nil
 		// helpers.TempPrinAsJson(data.devInodes)
 		log.Printf("Total: %dB (%s)", data.scanTree.Size, time.Since(start))
-		data.scanMu.Unlock()
+		// data.scanMu.Unlock()
+		data.viewMu.Unlock()
 		fmt.Println(waited1/1000000, "ms")
 		fmt.Println(waited/1000000, "ms")
 		fmt.Println(waited3/1000000, "ms")
@@ -98,9 +108,10 @@ func Stop() {
 	defer data.viewMu.Unlock()
 
 	if data.cancel != nil {
-		log.Println("Stopping scan...")
+		log.Println("Canceling scan...")
 		data.cancel()
 		data.cancel = nil
+		data.isCanceled = true
 	} else {
 		log.Println("No scan is currently running.")
 	}

@@ -25,3 +25,4 @@ Implemented basic exclude functionalty
 refactored
 Added count links option
 fixed stupid bug with (NOT) empty (but yet not scanned) branch
+improved logics in several places; fixed several possible bugs

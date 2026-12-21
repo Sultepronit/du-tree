@@ -54,16 +54,18 @@ type viewNode struct {
 }
 
 type scanData struct {
-	viewMu   sync.RWMutex
-	request  models.Request
-	viewTree *viewNode
-
 	scanMu   sync.RWMutex
-	cancel   context.CancelFunc
 	scanTree *dirNode
 
 	inodesMu  sync.RWMutex
 	devInodes map[uint64]map[uint64]string
+
+	viewMu     sync.RWMutex
+	request    models.Request
+	cancel     context.CancelFunc
+	isCanceled bool
+	hasStem    bool
+	viewTree   *viewNode
 }
 
 var data scanData

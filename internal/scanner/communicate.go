@@ -25,18 +25,27 @@ func createBranch(target *viewNode, name string) *viewNode {
 				dirNode: dir,
 			}
 
-			target = target.Branches[name]
-			break
+			// target = target.Branches[name]
+			// break
+			re := target.Branches[name]
+			growBranch(re)
+			return re
 		}
 	}
 
-	growBranch(target)
+	// expectedly this is redundance
+	// growBranch(target)
 
-	return target
+	// return target
+	return nil
 }
 
 func growBranch(brach *viewNode) {
 	for {
+		if data.isCanceled {
+			break
+		}
+
 		data.scanMu.RLock()
 		fmt.Println("dev! scan mu lock!")
 		ready := brach.Temp < 2
@@ -53,7 +62,11 @@ func growBranch(brach *viewNode) {
 
 func getStem() *viewNode {
 	target := data.viewTree
-	growBranch(target)
+	if !data.hasStem {
+		growBranch(target)
+		data.hasStem = true
+	}
+
 	return target
 }
 
@@ -105,29 +118,6 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 		return nil, errors.New("the branch does not exist")
 	}
 
-	// data.scanMu.RLock()
-	// for branch.Temp > 1 {
-	// 	data.scanMu.RUnlock()
-	// 	fmt.Println("dev: branch is not ready!")
-	// 	time.Sleep(time.Millisecond * 10)
-	// 	data.scanMu.RLock()
-	// }
-	// data.scanMu.RUnlock()
-
-	// for {
-	// 	data.scanMu.RLock()
-	// 	ready := branch.Temp < 2
-	// 	data.scanMu.RUnlock()
-
-	// 	if ready {
-	// 		break
-	// 	}
-
-	// 	fmt.Println("dev! branch is not ready!")
-	// 	time.Sleep(10 * time.Millisecond)
-	// }
-	// fmt.Println("branch:", branch)
-
 	if branch.Files == nil {
 		data.viewMu.Unlock()
 		files, dirs, err := getDirCont(baseReq.Path+path, baseReq.Options)
@@ -171,7 +161,8 @@ func GetUpdate(req models.UpdateReq) []*models.Branch {
 	data.viewMu.Lock()
 	defer data.viewMu.Unlock()
 
-	if checkCanceled() {
+	// if checkCanceled() {
+	if data.isCanceled {
 		return nil
 	}
 

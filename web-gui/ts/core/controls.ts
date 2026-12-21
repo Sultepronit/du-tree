@@ -127,8 +127,9 @@ export async function initTree(path: string, initScan = true) {
 
     const req = initScan ? "/scan" : "/dir"
     // yes, if "/dir" case options mean nothing
+    console.log("here?", path)
     const data = (await doFetch(req, {
-        path,
+        path: initScan ? path : "",
         limit: baceLimit,
         options,
         filters: getFilters()
@@ -267,6 +268,7 @@ function sanitizeUpdateList(results: DataNode[]) {
 async function addMore(button: HTMLButtonElement) {
     const path = rootPath + button.dataset.path
     const limit = Number(button.dataset.limit) * 2
+    // console.log(path)
     const data = (await doFetch("/dir", { path, limit, filters: getFilters() })) as DataNode
     // console.log(data)
 

@@ -46,7 +46,7 @@ export type DataBranch = {
     size?: number
     temp?: number
     locked?: number
-    isRemoved?:
+    isRemoved?: true
     content?: DataNode[]
     contentCount?: number
     isFiltered?: true
