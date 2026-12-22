@@ -314,8 +314,11 @@ async function unfoldDir(target: HTMLElement) {
         console.log("dir:", data)
 
         if (data.isRemoved) {
+            console.log("here we go?")
             target.classList.remove("pending", "unfold")
             target.classList.add("removed")
+            shoot.title += "\n\nNo directory found at this path!\n Rescan to update the tree."
+            console.log(shoot.title)
             return
         }
 
@@ -361,7 +364,7 @@ document.getElementById("use-animation").addEventListener("click", e => {
     }
 })
 
-document.addEventListener("keydown", async e => {
+document.addEventListener("keydown", e => {
     // console.log(e.key)
     // console.log(e.code)
     if (e.ctrlKey && e.code === "KeyQ") {
