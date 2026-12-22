@@ -266,7 +266,10 @@ function sanitizeUpdateList(results: DataNode[]) {
 }
 
 async function addMore(button: HTMLButtonElement) {
-    const path = rootPath + button.dataset.path
+    // const path = rootPath + button.dataset.path
+    const path = button.dataset.path
+    // const path = dataset.path ? `${dataset.path}/${dataset.name}` : dataset.name
+    console.log(button.dataset.path)
     const limit = Number(button.dataset.limit) * 2
     // console.log(path)
     const data = (await doFetch("/dir", { path, limit, filters: getFilters() })) as DataNode

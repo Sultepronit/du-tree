@@ -79,12 +79,15 @@ func getBranch(path string) *viewNode {
 	parts := strings.Split(path, "/")
 	target := data.viewTree
 	// fmt.Println(target)
-	if target == nil { // do we need this?
-		return nil
-	}
+	// if target == nil { // do we need this?
+	// 	return nil
+	// }
 
+	fmt.Println("parts!", parts)
 	for _, name := range parts {
-		// fmt.Println(name)
+		if target == nil {
+			return nil
+		}
 		if next, prs := target.Branches[name]; prs {
 			target = next
 		} else {
