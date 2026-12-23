@@ -84,5 +84,6 @@ type Branch struct {
 	IsRemoved    bool    `json:"isRemoved,omitempty"`
 	Content      []*Node `json:"content,omitempty"`
 	HiddenItems  int     `json:"hiddenItems,omitempty"`
-	HiddenSize   int64   `json:"hiddenSize,omitempty"`
+	// HiddenSize   int64   `json:"hiddenSize,omitempty"`
+	HiddenSize int64 `json:"hiddenSize"`
 }

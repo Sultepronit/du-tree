@@ -17,7 +17,10 @@ func filter(br *models.Branch, filters models.ReqFilters) {
 	var moreThan float64 = -1
 	switch filters.MoreThan.Unit {
 	case "parent %":
-		moreThan = float64(br.Size) / 100.0 * filters.MoreThan.Value
+		// moreThan = float64(br.Size) / 100.0 * filters.MoreThan.Value
+		moreThan = float64(br.Size) * filters.MoreThan.Value
+	default:
+		moreThan = filters.MoreThan.Value
 	}
 	// i := 0
 	// for _, n := range input {

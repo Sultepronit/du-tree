@@ -49,14 +49,17 @@ fieldset {
 }
 
 input,
-button {
+button,
+select {
     font: inherit;
 }
 
 button,
-label {
+label,
+select {
     font-family: "Ubuntu", sans-serif;
-    font-size: 0.85em;
+    /* font-size: 0.85em; */
+    font-size: 1rem;
     user-select: none;
 }
 
@@ -116,7 +119,7 @@ button:disabled {
 input[type="number"] {
     field-sizing: content;
     min-width: 2em;
-    font-size: 0.9em;
+    font-size: 0.95em;
     padding: 0 0.1em;
 }
 

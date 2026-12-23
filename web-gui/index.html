@@ -74,23 +74,33 @@
 
                 <form id="filters">
                     <label>
-                        <input type="checkbox" id="show-hidden" checked autocomplete="on" />
+                        <input type="checkbox" name="show-hidden" checked autocomplete="on" />
                         Show hidden
                     </label>
 
-                    <label>
-                        <input type="checkbox" id="more-than" autocomplete="on" />
-                        >
-                        <input
-                            type="number"
-                            id="more-number"
-                            min="0"
-                            step="any"
-                            value="1"
-                            autocomplete="on"
-                        />
-                        % of parent
-                    </label>
+                    <div>
+                        <label>
+                            <input type="checkbox" name="more-than" autocomplete="on" />
+                            >
+                            <input
+                                type="number"
+                                name="more-number"
+                                min="0"
+                                step="any"
+                                value="1"
+                                autocomplete="on"
+                            />
+                            <!-- % of parent -->
+
+                            <select name="more-unit">
+                                <option value="parent %">% of parent</option>
+                                <option value="0">B</option>
+                                <option value="1">KiB</option>
+                                <option value="2">MiB</option>
+                                <option value="3">GiB</option>
+                            </select>
+                        </label>
+                    </div>
                 </form>
 
                 <label>

@@ -27,3 +27,4 @@ Added count links option
 fixed stupid bug with (NOT) empty (but yet not scanned) branch
 improved logics in several places; fixed several possible bugs
 Added basic (re)moved dirs handling
+Added more options for filtering by size
