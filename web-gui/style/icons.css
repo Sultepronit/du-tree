@@ -21,6 +21,9 @@
 .icon-button {
     /* mask-size: 100% 80%; */
     /* -webkit-mask-size: 100% 80%; */
+    border-radius: 0;
+    height: 1.4em;
+    padding-bottom: 0.27rem;
     background-color: black;
     mask-position: center center;
     -webkit-mask-position: center center;

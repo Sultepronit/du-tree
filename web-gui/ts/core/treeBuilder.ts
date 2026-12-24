@@ -1,7 +1,7 @@
 import formatSize from "../utils/formatSize"
 import type { DataNode, ViewNode, ViewBranch, DataBranch } from "../types"
 import { createLi, genLockedDetails, genTitle, genVoidLi, handleBytesExt } from "./treeTemplates"
-import { filterBranchCont } from "./filters"
+import { filterBranchCont, sortBranchCont } from "./filters"
 
 const totalSize = document.getElementById("total-size") as HTMLDivElement
 const totalLocked = document.getElementById("lock-widget") as HTMLDivElement
@@ -20,7 +20,15 @@ function filterTree() {
         updateBranch({ name, content: b.data, size: b.size }, false)
     }
 }
+
 document.addEventListener("filter-update", filterTree)
+
+function sortTree() {
+    for (const [name, b] of Object.entries(branches)) {
+        updateBranch({ name, content: b.data, size: b.size }, false)
+    }
+}
+document.addEventListener("sorting-update", sortTree)
 
 function setMax(data: DataBranch) {
     if (data.name === "" && data.content[0].size > max) {
@@ -46,6 +54,8 @@ export function createBranch(data: DataBranch, prePath: string): DocumentFragmen
     }
 
     setMax(data)
+
+    sortBranchCont(data)
 
     const filtered = filterBranchCont(data)
 
@@ -243,6 +253,10 @@ export function updateBranch(inputData: DataBranch, newData = true) {
     const branch = branches[inputData.name]
     // console.log("branch:", branch)
 
+    sortBranchCont(inputData)
+    console.log("sorted?")
+    console.log(inputData.content)
+
     const filtered = filterBranchCont(inputData)
     branch.filtered = filtered.content
     let actual = filtered.content
@@ -253,6 +267,8 @@ export function updateBranch(inputData: DataBranch, newData = true) {
         branch.data = inputData.content
         setMax(inputData)
     }
+
+    // split somplace like here?..
 
     selectElements(branch, inputData)
     if (!branch.ul) return

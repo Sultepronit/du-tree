@@ -147,22 +147,38 @@
 
 /* #options { */
 .settings {
-    margin-top: 0.1em;
+    /* margin-top: 0.1em; */
+    margin: 0.2em 0;
     display: flex;
-    gap: 0.2em 0.8em;
+    gap: 0.2em 1em;
     flex-wrap: wrap;
 }
 
-#options {
+#options,
+#scanset,
+#filters,
+#sorting {
     display: contents;
 }
-
+/* 
 #scanset {
     display: contents;
 }
 
 #filters {
     display: contents;
+} */
+
+#sort-dir {
+    opacity: 1;
+    mask-image: url("icons/list-sort-descending.svg");
+    -webkit-mask-image: url("icons/list-sort-descending.svg");
+    margin-right: -0.5em;
+}
+
+#sort-dir.asc {
+    mask-image: url("icons/list-sort-ascending.svg");
+    -webkit-mask-image: url("icons/list-sort-ascending.svg");
 }
 
 #excludeset {

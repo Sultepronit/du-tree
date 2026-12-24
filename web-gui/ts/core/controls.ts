@@ -127,7 +127,6 @@ export async function initTree(path: string, initScan = true) {
 
     const req = initScan ? "/scan" : "/dir"
     // yes, if "/dir" case options mean nothing
-    console.log("here?", path)
     const data = (await doFetch(req, {
         path: initScan ? path : "",
         limit: baceLimit,
@@ -221,8 +220,8 @@ async function update() {
     update()
 }
 
-async function sortUpdate() {
-    if (updateFilterList.length < 1) return
+async function filterUpdate() {
+    // if (updateFilterList.length < 1) return
     // const updates = await doFetch("/update", {
     //     filters: getFilters(),
     //     list: updateFilterList
@@ -242,7 +241,7 @@ async function sortUpdate() {
     }
 }
 
-document.addEventListener("filter-update", sortUpdate)
+document.addEventListener("filter-update", filterUpdate)
 
 function initUpdates() {
     updateList = [{ path: "", limit: baceLimit }]

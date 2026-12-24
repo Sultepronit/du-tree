@@ -66,6 +66,7 @@ select {
 label {
     /* color: #000c; */
     color: #000a;
+    padding-top: 0.1rem;
 }
 
 label:has(input:not(:checked):disabled) {
@@ -87,11 +88,15 @@ label:has(input:checked:disabled)::before {
     content: "";
     position: absolute;
     left: -0.85em;
-    top: 0.28em;
+    top: 0.38em;
     width: 0.6em;
     height: 0.6em;
     background-color: black;
     border-radius: 50%;
+}
+
+select {
+    height: 1.41rem;
 }
 
 button {
@@ -119,8 +124,9 @@ button:disabled {
 input[type="number"] {
     field-sizing: content;
     min-width: 2em;
-    font-size: 0.95em;
+    /* font-size: 0.95em; */
     padding: 0 0.1em;
+    /* border-width: 1px; */
 }
 
 input[type="checkbox"] {

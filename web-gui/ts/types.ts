@@ -65,7 +65,7 @@ export type ViewBranch = {
     size: number
     data: DataNode[]
     // isFull?: true // need?
-    filtered?: DataNode[]
+    filtered?: DataNode[] // needs to be persistent?
     hiddenItems?: number
     hiddenSize?: number
     // limit?: number

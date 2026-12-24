@@ -72,12 +72,22 @@
                     </fieldset>
                 </form>
 
+                <form id="sorting">
+                    <div title="Sort settings">
+                        <button type="button" id="sort-dir" class="icon-button"></button>
+                        <select name="sort-by">
+                            <option value="size">Size</option>
+                            <option value="mod time">Mod Time</option>
+                            <option value="name">Name</option>
+                        </select>
+                    </div>
+                </form>
+
                 <form id="filters">
                     <label>
                         <input type="checkbox" name="show-hidden" checked autocomplete="on" />
                         Show hidden
                     </label>
-
                     <div>
                         <label>
                             <input type="checkbox" name="more-than" autocomplete="on" />

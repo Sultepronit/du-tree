@@ -3,3 +3,6 @@ make sure that reset of shoot is total & clean!
 do something with the entities that are removed while scannng & after!
 
 network troubles are real! test & improve all possible cases!
+prohibit updates that arrived late to replace fresh data!
+
+make canceled/rescan icon appear after page refresh!
