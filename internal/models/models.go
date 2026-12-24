@@ -29,7 +29,16 @@ type ReqOptions struct {
 	ExPatt        []string `json:"exPatt,omitempty"`
 }
 
+// type SortParams struct {
+// 	By  string `json:"by"`
+// 	Asc bool   `json:"asc"`
+// }
+
 type ReqFilters struct {
+	SortParams struct {
+		By  string `json:"by"`
+		Asc bool   `json:"asc"`
+	} `json:"sortParams"`
 	HideHidden bool `json:"hideHidden"`
 	MoreThan   struct {
 		Value float64 `json:"value"`

@@ -2,7 +2,6 @@ package scanner
 
 import (
 	"du-tree/internal/explorer"
-	"du-tree/internal/helpers"
 	"du-tree/internal/models"
 	"errors"
 	"log"
@@ -100,7 +99,7 @@ func getDirCont(path string, options models.ReqOptions) (files []*fileNode, dirs
 	files = make([]*fileNode, len(oversized))
 	copy(files, oversized)
 
-	helpers.SortBySizeThenName(files)
+	// helpers.SortBySizeThenName(files)
 	// helpers.TempPrinAsJson(re)
 
 	return

@@ -104,8 +104,9 @@ export function toggleShowHidden(isAvailable: boolean) {
     }
 }
 
-export function getFilters() {
-    return filters
+export function getFiltersEtc() {
+    // return filters
+    return { ...filters, sortParams }
 }
 
 export function sortBranchCont(branch: DataBranch) {

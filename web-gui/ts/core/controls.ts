@@ -2,7 +2,7 @@ import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
 import type { DataBranch, DataNode, ReqOptions } from "../types"
-import { getFilters } from "./filters"
+import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
     createBranch,
@@ -131,7 +131,7 @@ export async function initTree(path: string, initScan = true) {
         path: initScan ? path : "",
         limit: baceLimit,
         options,
-        filters: getFilters()
+        filters: getFiltersEtc()
     })) as DataNode
     console.log(data)
     if (!data) {
@@ -197,7 +197,7 @@ async function update() {
     if (interval < 900) interval += 100
 
     const updates = await doFetch("/update", {
-        filters: getFilters(),
+        filters: getFiltersEtc(),
         list: updateList
     })
 
@@ -234,7 +234,7 @@ async function filterUpdate() {
     // updateTree(updates)
     // sanitizeUpdateList(updates)
     for (const req of updateFilterList) {
-        const data = (await doFetch("/dir", { ...req, filters: getFilters() })) as DataNode
+        const data = (await doFetch("/dir", { ...req, filters: getFiltersEtc() })) as DataNode
         // console.log(data)
         data.name = req.path
         updateBranch(data)
@@ -271,7 +271,7 @@ async function addMore(button: HTMLButtonElement) {
     console.log(button.dataset.path)
     const limit = Number(button.dataset.limit) * 2
     // console.log(path)
-    const data = (await doFetch("/dir", { path, limit, filters: getFilters() })) as DataNode
+    const data = (await doFetch("/dir", { path, limit, filters: getFiltersEtc() })) as DataNode
     // console.log(data)
 
     button.dataset.limit = limit.toString()
@@ -308,7 +308,7 @@ async function unfoldDir(target: HTMLElement) {
         const data = (await doFetch("/dir", {
             path,
             limit: baceLimit,
-            filters: getFilters()
+            filters: getFiltersEtc()
         })) as DataBranch
         console.log("dir:", data)
 

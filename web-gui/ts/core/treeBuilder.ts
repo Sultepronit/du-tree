@@ -254,8 +254,6 @@ export function updateBranch(inputData: DataBranch, newData = true) {
     // console.log("branch:", branch)
 
     sortBranchCont(inputData)
-    console.log("sorted?")
-    console.log(inputData.content)
 
     const filtered = filterBranchCont(inputData)
     branch.filtered = filtered.content

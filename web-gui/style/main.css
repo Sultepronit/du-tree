@@ -65,8 +65,13 @@ select {
 
 label {
     /* color: #000c; */
-    color: #000a;
+    /* color: #000a; */
+    opacity: 0.7;
     padding-top: 0.1rem;
+}
+
+label:has(input) {
+    cursor: pointer;
 }
 
 label:has(input:not(:checked):disabled) {
@@ -76,10 +81,12 @@ label:has(input:not(:checked):disabled) {
 }
 
 label:has(input:checked) {
-    color: black;
+    /* color: black; */
+    opacity: 1;
 }
 
 label:has(input:checked:disabled) {
+    cursor: auto;
     margin-left: 0.8em;
     position: relative;
 }
@@ -96,6 +103,7 @@ label:has(input:checked:disabled)::before {
 }
 
 select {
+    cursor: pointer;
     height: 1.41rem;
 }
 
