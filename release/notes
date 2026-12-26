@@ -29,3 +29,4 @@ improved logics in several places; fixed several possible bugs
 Added basic (re)moved dirs handling
 Added more options for filtering by size
 Added sorting by size, mod time & name
+0.4.0 [17]

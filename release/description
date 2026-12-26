@@ -1,0 +1,12 @@
+The name is eloquent: disk usage analyzer with tree-like interface. It's the Linux only app, and I'm not sure if it can work on anything else. It's not the first, and expectedly the last du alternative... But its most unique feature is the Web UI.The idea is to work on anything with Linux & show the results on anything with a browser.
+So. It's a standalone binary [as option packed into .deb]. You run it in terminal. With or without argments. And open [the default] http://localhost:51200 in your browser [or use your preferred port]. The tree on the page is interactive! You'll see only the first level of your request, and you can click to any node, as deep as you want, to see more.
+
+The repo: github.com/sultepronit/du-tree
+I have already several releases on the github, so you can get the executable binary with:
+
+wget -O du-tree https://github.com/Sultepronit/du-tree/releases/download/v0.3.0/du-tree
+chmod +x du-tree
+
+I'm not proud about this part. I'd wanted to be the genius who can create such things without: AI, Google, documentation etc! But I'm not. I've used all of them to create my baby. But. The awkward code you can see (if you want) is typed by me. I like coding. Not vibe coding.
+
+Try it. Leave your feedback. Thank you!
