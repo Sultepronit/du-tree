@@ -20,3 +20,12 @@ implemented scan & mode time display
 changed pagination from +100 to 50->100->200->400...
 Implemented basic output filtering
 Implemented basic exclude functionalty
+0.3.0 [40]
+
+refactored
+Added count links option
+fixed stupid bug with (NOT) empty (but yet not scanned) branch
+improved logics in several places; fixed several possible bugs
+Added basic (re)moved dirs handling
+Added more options for filtering by size
+Added sorting by size, mod time & name

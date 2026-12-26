@@ -22,6 +22,7 @@ export type PathDetails = {
 export type ReqOptions = {
     blockSize?: boolean
     oneFS?: boolean
+    countLinks?: boolean
     excludeHidden?: boolean
     exPatt?: string[]
 }
@@ -38,7 +39,6 @@ export type DataNode = {
     nlink?: number
     isNeglected?: true
     content?: DataNode[]
-    // contentCount?: number
 }
 
 export type DataBranch = {
@@ -46,6 +46,7 @@ export type DataBranch = {
     size?: number
     temp?: number
     locked?: number
+    isRemoved?: true
     content?: DataNode[]
     contentCount?: number
     isFiltered?: true
@@ -64,7 +65,7 @@ export type ViewBranch = {
     size: number
     data: DataNode[]
     // isFull?: true // need?
-    filtered?: DataNode[]
+    filtered?: DataNode[] // needs to be persistent?
     hiddenItems?: number
     hiddenSize?: number
     // limit?: number

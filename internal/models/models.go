@@ -23,13 +23,20 @@ type Path struct {
 
 type ReqOptions struct {
 	BlockSize     bool     `json:"blockSize,omitempty"`
-	ExcludeHidden bool     `json:"excludeHidden,omitempty"`
 	OneFS         bool     `json:"oneFS,omitempty"`
+	CountLinks    bool     `json:"countLinks,omitempty"`
+	ExcludeHidden bool     `json:"excludeHidden,omitempty"`
 	ExPatt        []string `json:"exPatt,omitempty"`
 }
 
+type SortParams struct {
+	By  string `json:"by"`
+	Asc bool   `json:"asc"`
+}
+
 type ReqFilters struct {
-	HideHidden bool `json:"hideHidden"`
+	SortParams SortParams `json:"sortParams"`
+	HideHidden bool       `json:"hideHidden"`
 	MoreThan   struct {
 		Value float64 `json:"value"`
 		Unit  string  `json:"unit"`
@@ -57,20 +64,21 @@ type SortNode interface {
 }
 
 type Node struct {
-	Name         string  `json:"name"`
-	Type         string  `json:"type"`
-	Size         int64   `json:"size"`
-	ModTime      int64   `json:"modTime"`
-	ScanTime     int64   `json:"scanTime"`
-	Locked       int     `json:"locked,omitempty"`
-	LinkPath     string  `json:"linkPath,omitempty"`
-	Nlink        uint64  `json:"nlink,omitempty"`
-	Content      []*Node `json:"content,omitempty"`
-	ContentCount int     `json:"contentCount,omitempty"`
-	// SizeIsTemp   bool    `json:"sizeIsTemp,omitempty"`
-	Temp        int8 `json:"temp,omitempty"`
-	IsNeglected bool `json:"isNeglected,omitempty"`
+	Name        string  `json:"name"`
+	Type        string  `json:"type"`
+	Size        int64   `json:"size"`
+	ModTime     int64   `json:"modTime"`
+	ScanTime    int64   `json:"scanTime"`
+	Locked      int     `json:"locked,omitempty"`
+	LinkPath    string  `json:"linkPath,omitempty"`
+	Nlink       uint64  `json:"nlink,omitempty"`
+	Content     []*Node `json:"content,omitempty"`
+	Temp        int8    `json:"temp,omitempty"`
+	IsNeglected bool    `json:"isNeglected,omitempty"`
 }
+
+func (n *Node) GetName() string { return n.Name }
+func (n *Node) GetSize() int64  { return n.Size }
 
 type Branch struct {
 	Name         string  `json:"name"`
@@ -79,10 +87,9 @@ type Branch struct {
 	ContentCount int     `json:"contentCount,omitempty"`
 	Temp         int8    `json:"temp,omitempty"`
 	IsFiltered   bool    `json:"isFiltered,omitempty"`
+	IsRemoved    bool    `json:"isRemoved,omitempty"`
 	Content      []*Node `json:"content,omitempty"`
 	HiddenItems  int     `json:"hiddenItems,omitempty"`
-	HiddenSize   int64   `json:"hiddenSize,omitempty"`
+	// HiddenSize   int64   `json:"hiddenSize,omitempty"`
+	HiddenSize int64 `json:"hiddenSize"`
 }
-
-func (n *Node) GetName() string { return n.Name }
-func (n *Node) GetSize() int64  { return n.Size }

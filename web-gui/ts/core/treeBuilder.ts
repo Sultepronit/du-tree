@@ -1,7 +1,7 @@
 import formatSize from "../utils/formatSize"
 import type { DataNode, ViewNode, ViewBranch, DataBranch } from "../types"
 import { createLi, genLockedDetails, genTitle, genVoidLi, handleBytesExt } from "./treeTemplates"
-import { filterBranchCont } from "./filters"
+import { filterBranchCont, sortBranchCont } from "./filters"
 
 const totalSize = document.getElementById("total-size") as HTMLDivElement
 const totalLocked = document.getElementById("lock-widget") as HTMLDivElement
@@ -20,12 +20,24 @@ function filterTree() {
         updateBranch({ name, content: b.data, size: b.size }, false)
     }
 }
+
 document.addEventListener("filter-update", filterTree)
+document.addEventListener("sorting-update", filterTree)
 
 function setMax(data: DataBranch) {
-    if (data.name === "" && data.content[0].size > max) {
-        max = data.content[0].size
-        document.documentElement.style.setProperty("--max-size", (max / 100).toString())
+    // if (data.name === "" && data.content[0].size > max) {
+    if (data.name === "") {
+        let newMax = max
+        for (const e of data.content) {
+            if (e.size > newMax) newMax = e.size
+        }
+        if (newMax > max) {
+            max = newMax
+            document.documentElement.style.setProperty("--max-size", (max / 100).toString())
+        }
+
+        // max = data.content[0].size
+        // document.documentElement.style.setProperty("--max-size", (max / 100).toString())
     }
 }
 
@@ -34,7 +46,7 @@ function genFilteredOutName(count: number) {
 }
 
 export function createBranch(data: DataBranch, prePath: string): DocumentFragment {
-    console.log("new branch:", data)
+    // console.log("new branch:", data)
     const templ = document.createElement("template")
     if (!data?.content) {
         if (data?.hiddenItems) {
@@ -46,6 +58,8 @@ export function createBranch(data: DataBranch, prePath: string): DocumentFragmen
     }
 
     setMax(data)
+
+    sortBranchCont(data)
 
     const filtered = filterBranchCont(data)
 
@@ -182,6 +196,7 @@ function selectElements(viewBranch: ViewBranch, dataBranch: DataBranch) {
     if (viewBranch.ul) return
 
     viewBranch.ul = treeBlock.querySelector(`ul[data-path="${dataBranch.name}"]`)
+    if (!viewBranch.ul) return
 
     viewBranch.store = new DocumentFragment()
 
@@ -242,9 +257,12 @@ export function updateBranch(inputData: DataBranch, newData = true) {
     const branch = branches[inputData.name]
     // console.log("branch:", branch)
 
+    sortBranchCont(inputData)
+
     const filtered = filterBranchCont(inputData)
     branch.filtered = filtered.content
     let actual = filtered.content
+    // console.log(filtered)
 
     if (newData) {
         branch.size = inputData.size
@@ -252,7 +270,10 @@ export function updateBranch(inputData: DataBranch, newData = true) {
         setMax(inputData)
     }
 
+    // split somplace like here?..
+
     selectElements(branch, inputData)
+    if (!branch.ul) return
 
     branch.ul.style.display = "none"
 

@@ -2,7 +2,7 @@ import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
 import type { DataBranch, DataNode, ReqOptions } from "../types"
-import { getFilters } from "./filters"
+import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
     createBranch,
@@ -13,9 +13,9 @@ import {
     updateBranch
 } from "./treeBuilder"
 
+import { setOptions as setTemplateOptions } from "./treeTemplates"
+
 const optionsForm = document.getElementById("options") as HTMLFormElement
-// const filtersForm = document.getElementById("filters") as HTMLFormElement
-// const useBlockSize = document.getElementById("use-block-size") as HTMLInputElement
 const scanButton = document.getElementById("scan") as HTMLButtonElement
 const autoExit = document.getElementById("auto-exit") as HTMLInputElement
 const treeRoot = document.getElementById("tree-root") as HTMLElement
@@ -33,9 +33,11 @@ window.addEventListener("pagehide", () => {
 })
 
 export function setOptions(inputOptions: ReqOptions) {
+    setTemplateOptions(inputOptions)
     optionsForm["size-type"].value = inputOptions.blockSize ? "block" : "apparent"
-    // optionsForm["exclude-hidden"].checked = inputOptions.excludeHidden
     optionsForm["one-fs"].checked = inputOptions.oneFS
+    optionsForm["count-links"].checked = inputOptions.countLinks
+
     if (
         inputOptions.excludeHidden ||
         (inputOptions.exPatt?.length > 0 && inputOptions.exPatt[0] !== "")
@@ -103,8 +105,8 @@ document.addEventListener("path-status", (e: CustomEvent) => {
 function getOptions() {
     const options = {
         blockSize: optionsForm["size-type"].value === "block",
-        // excludeHidden: optionsForm["exclude-hidden"].checked,
-        oneFS: optionsForm["one-fs"].checked
+        oneFS: optionsForm["one-fs"].checked,
+        countLinks: optionsForm["count-links"].checked
     } as ReqOptions
 
     if (optionsForm.exclude.checked === true) {
@@ -120,14 +122,16 @@ export async function initTree(path: string, initScan = true) {
     rootPath = path
     status.set("scanning")
 
+    const options = getOptions()
+    setTemplateOptions(options)
+
     const req = initScan ? "/scan" : "/dir"
     // yes, if "/dir" case options mean nothing
-    // const data = (await doFetch("/scan", {
     const data = (await doFetch(req, {
-        path,
+        path: initScan ? path : "",
         limit: baceLimit,
-        options: getOptions(),
-        filters: getFilters()
+        options,
+        filters: getFiltersEtc()
     })) as DataNode
     console.log(data)
     if (!data) {
@@ -193,7 +197,7 @@ async function update() {
     if (interval < 900) interval += 100
 
     const updates = await doFetch("/update", {
-        filters: getFilters(),
+        filters: getFiltersEtc(),
         list: updateList
     })
 
@@ -216,8 +220,8 @@ async function update() {
     update()
 }
 
-async function sortUpdate() {
-    if (updateFilterList.length < 1) return
+async function filterUpdate() {
+    // if (updateFilterList.length < 1) return
     // const updates = await doFetch("/update", {
     //     filters: getFilters(),
     //     list: updateFilterList
@@ -230,14 +234,15 @@ async function sortUpdate() {
     // updateTree(updates)
     // sanitizeUpdateList(updates)
     for (const req of updateFilterList) {
-        const data = (await doFetch("/dir", { ...req, filters: getFilters() })) as DataNode
+        const data = (await doFetch("/dir", { ...req, filters: getFiltersEtc() })) as DataNode
         // console.log(data)
         data.name = req.path
         updateBranch(data)
     }
 }
 
-document.addEventListener("filter-update", sortUpdate)
+document.addEventListener("filter-update", filterUpdate)
+document.addEventListener("sorting-update", filterUpdate)
 
 function initUpdates() {
     updateList = [{ path: "", limit: baceLimit }]
@@ -261,9 +266,13 @@ function sanitizeUpdateList(results: DataNode[]) {
 }
 
 async function addMore(button: HTMLButtonElement) {
-    const path = rootPath + button.dataset.path
+    // const path = rootPath + button.dataset.path
+    const path = button.dataset.path
+    // const path = dataset.path ? `${dataset.path}/${dataset.name}` : dataset.name
+    console.log(button.dataset.path)
     const limit = Number(button.dataset.limit) * 2
-    const data = (await doFetch("/dir", { path, limit, filters: getFilters() })) as DataNode
+    // console.log(path)
+    const data = (await doFetch("/dir", { path, limit, filters: getFiltersEtc() })) as DataNode
     // console.log(data)
 
     button.dataset.limit = limit.toString()
@@ -280,7 +289,13 @@ async function addMore(button: HTMLButtonElement) {
 
 async function unfoldDir(target: HTMLElement) {
     const l = target.classList
-    if (l.contains("itself") || l.contains("link") || l.contains("unavailable")) return
+    if (
+        l.contains("itself") ||
+        l.contains("link") ||
+        l.contains("unavailable") ||
+        l.contains("removed")
+    )
+        return
 
     const shoot = target.closest("div.shoot") as HTMLDivElement
     const dataset = shoot?.dataset
@@ -291,13 +306,21 @@ async function unfoldDir(target: HTMLElement) {
 
         const path = dataset.path ? `${dataset.path}/${dataset.name}` : dataset.name
 
-        // const data = (await doFetch("/dir", { path, pages: 1 })) as DataNode
         const data = (await doFetch("/dir", {
             path,
             limit: baceLimit,
-            filters: getFilters()
+            filters: getFiltersEtc()
         })) as DataBranch
         console.log("dir:", data)
+
+        if (data.isRemoved) {
+            console.log("here we go?")
+            target.classList.remove("pending", "unfold")
+            target.classList.add("removed")
+            shoot.title += "\n\nNo directory found at this path!\n Rescan to update the tree."
+            console.log(shoot.title)
+            return
+        }
 
         if (dataset.name !== data.name) {
             // orphans of reseted entry!
@@ -341,7 +364,7 @@ document.getElementById("use-animation").addEventListener("click", e => {
     }
 })
 
-document.addEventListener("keydown", async e => {
+document.addEventListener("keydown", e => {
     // console.log(e.key)
     // console.log(e.code)
     if (e.ctrlKey && e.code === "KeyQ") {

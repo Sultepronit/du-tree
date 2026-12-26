@@ -2,11 +2,12 @@ package scanner
 
 import (
 	"du-tree/internal/explorer"
-	"du-tree/internal/helpers"
 	"du-tree/internal/models"
-	"fmt"
+	"errors"
+	"log"
 	"os"
 	"path/filepath"
+	"syscall"
 	"time"
 )
 
@@ -23,36 +24,36 @@ func getDirCont(path string, options models.ReqOptions) (files []*fileNode, dirs
 	t := time.Now().UnixMilli()
 
 	for _, e := range entries {
-		// if e.IsDir() {
-		// 	continue
-		// }
-
-		// if options.ExcludeHidden && strings.HasPrefix(e.Name(), ".") {
-		// 	continue
-		// }
-
 		fullPath := filepath.Join(path, e.Name())
 
 		if exc := exculde(options, fullPath, e.Name()); exc {
 			continue
 		}
 
-		// info, err := e.Info()
-		// if err != nil {
-		// 	return nil, err
-		// }
-
-		// stat, ok := info.Sys().(*syscall.Stat_t)
-		// if !ok {
-		// 	return nil, errors.New("no file info")
-		// }
 		info, stat, err := getFileInfo(e)
 		if err != nil {
-			return nil, nil, err
+			if errors.Is(err, syscall.EIO) {
+				log.Println("I/O Error:", err)
+				node := &fileNode{
+					Name:     e.Name(),
+					ModTime:  0,
+					ScanTime: t,
+					Type:     "ioe-",
+				}
+				if e.IsDir() {
+					node.Type = "ioed"
+				}
+				oversized = append(oversized, node)
+			} else {
+				log.Println("dirCont/getFileInfo:", err)
+			}
+
+			// return nil, nil, err
+			continue
 		}
 
 		if options.OneFS && stat != nil && stat.Dev != rootDev {
-			fmt.Println("dev:", stat.Dev)
+			// fmt.Println("dev:", stat.Dev)
 			continue
 		}
 
@@ -77,16 +78,17 @@ func getDirCont(path string, options models.ReqOptions) (files []*fileNode, dirs
 
 		// fmt.Println(stat.Nlink, stat.Ino)
 		if stat.Nlink > 1 {
-			data.inodesMu.RLock()
 			node.Nlink = stat.Nlink
-			// if data.devInodes[stat.Dev][stat.Ino] != filepath.Join(path, node.Name) {
-			if data.devInodes[stat.Dev][stat.Ino] != fullPath {
-				node.IsHardlink = true
+
+			if !options.CountLinks {
+				data.inodesMu.RLock()
+				if data.devInodes[stat.Dev][stat.Ino] != fullPath {
+					node.IsHardlink = true
+				}
+				data.inodesMu.RUnlock()
 			}
-			data.inodesMu.RUnlock()
 		}
 
-		// if blockSizeReq {
 		if options.BlockSize {
 			node.Size = stat.Blocks * 512
 		} else {
@@ -97,7 +99,7 @@ func getDirCont(path string, options models.ReqOptions) (files []*fileNode, dirs
 	files = make([]*fileNode, len(oversized))
 	copy(files, oversized)
 
-	helpers.SortBySizeThenName(files)
+	// helpers.SortBySizeThenName(files)
 	// helpers.TempPrinAsJson(re)
 
 	return

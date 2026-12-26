@@ -26,6 +26,7 @@ func main() {
 	apparentSize := flag.Bool("A", false, "Apparent size of files (instead of the default block size = actual disk usage)")
 	excludeHidden := flag.Bool("E", false, "Exclude hidden items")
 	oneFs := flag.Bool("O", false, "One FS (skip directories (&files) on different file systems)")
+	countLinks := flag.Bool("L", false, "Count Links (count sizes many times if hard linked)")
 
 	var exPatt arrayFlags
 	flag.Var(&exPatt, "e", "Exclude pattern (can be used multiple times)")
@@ -40,6 +41,7 @@ func main() {
 		BlockSize:     !*apparentSize,
 		ExcludeHidden: *excludeHidden,
 		OneFS:         *oneFs,
+		CountLinks:    *countLinks,
 		ExPatt:        exPatt,
 	})
 

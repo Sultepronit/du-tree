@@ -2,28 +2,32 @@ package scanner
 
 import (
 	"du-tree/internal/models"
+	"log"
 )
 
 func prepareViewDirs(times map[string]int64, node *viewNode) {
-	if len(times) == 0 {
-		return
-	}
-
+	// if len(times) == 0 {
+	// 	return
+	// }
+	// times = map[string]int64{}
 	node.ViewDirs = make([]viewDir, len(node.Dirs))
+	// node.ViewDirs = make([]viewDir, 0)
 	data.scanMu.RLock()
 	defer data.scanMu.RUnlock()
 	for i, d := range node.Dirs {
-		node.ViewDirs[i] = viewDir{dirNode: d, ModTime: times[d.Name]}
+		t, ok := times[d.Name]
+		if !ok {
+			log.Println("No mod time for:", d.Name)
+		}
+		// node.ViewDirs[i] = viewDir{dirNode: d, ModTime: times[d.Name]}
+		node.ViewDirs[i] = viewDir{dirNode: d, ModTime: t}
 	}
 }
 
-// func parseBranchHead(node *dirNode) *models.Node {
 func parseBranchHead(node *dirNode) *models.Branch {
-	// return &models.Node{
 	return &models.Branch{
 		Name: node.Name,
 		Size: node.Size,
-		// Type: "d",
 		// ScanTime: node.ScanTime,
 		Locked: node.Locked,
 		Temp:   node.Temp,
@@ -59,7 +63,6 @@ func parseFileNode(node *fileNode) *models.Node {
 func parseBranch(branch *viewNode, includeFiles bool) *models.Branch {
 	data.scanMu.RLock()
 	defer data.scanMu.RUnlock()
-	// re := parseDirNode(branch.dirNode)
 	re := parseBranchHead(branch.dirNode)
 	re.Content = make([]*models.Node, 0, 10)
 
