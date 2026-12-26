@@ -28,9 +28,9 @@ func getRoot(target string) (size int64, err error) {
 	return 0, errors.New("no syscall.Stat_t")
 }
 
-var waited1 int64
-var waited int64
-var waited3 int64
+// var waited1 int64
+// var waited int64
+// var waited3 int64
 
 func Init(req models.Request) (*models.Branch, error) {
 	if !strings.HasSuffix(req.Path, "/") {
@@ -42,9 +42,9 @@ func Init(req models.Request) (*models.Branch, error) {
 	data.viewMu.Lock()
 	data.inodesMu.Lock()
 
-	waited1 = 0
-	waited = 0
-	waited3 = 0
+	// waited1 = 0
+	// waited = 0
+	// waited3 = 0
 
 	if data.cancel != nil {
 		log.Println("Previous scan is still running!")
@@ -91,9 +91,9 @@ func Init(req models.Request) (*models.Branch, error) {
 		log.Printf("Total: %dB (%s)", data.scanTree.Size, time.Since(start))
 		// data.scanMu.Unlock()
 		data.viewMu.Unlock()
-		fmt.Println(waited1/1000000, "ms")
-		fmt.Println(waited/1000000, "ms")
-		fmt.Println(waited3/1000000, "ms")
+		// fmt.Println(waited1/1000000, "ms")
+		// fmt.Println(waited/1000000, "ms")
+		// fmt.Println(waited3/1000000, "ms")
 	}()
 
 	// helpers.TempPrinAsJson(data.scanTree)

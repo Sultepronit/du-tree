@@ -10,7 +10,7 @@ import (
 )
 
 func createBranch(target *viewNode, name string) *viewNode {
-	fmt.Printf("dev! creating: [%s]\n", name)
+	// fmt.Printf("dev! creating: [%s]\n", name)
 	for _, dir := range target.Dirs {
 		if dir.Name == name {
 
@@ -46,7 +46,7 @@ func growBranch(brach *viewNode) {
 		}
 
 		data.scanMu.RLock()
-		fmt.Println("dev! scan mu lock!")
+		// fmt.Println("dev! scan mu lock!")
 		ready := brach.Temp < 2
 		data.scanMu.RUnlock()
 
@@ -54,7 +54,7 @@ func growBranch(brach *viewNode) {
 			break
 		}
 
-		fmt.Println("dev! branch is not ready! (0)")
+		// fmt.Println("dev! branch is not ready!")
 		time.Sleep(10 * time.Millisecond)
 	}
 }
@@ -82,7 +82,7 @@ func getBranch(path string) *viewNode {
 	// 	return nil
 	// }
 
-	fmt.Println("parts!", parts)
+	// fmt.Println("parts!", parts)
 	for _, name := range parts {
 		if target == nil {
 			return nil

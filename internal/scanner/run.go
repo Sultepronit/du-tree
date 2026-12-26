@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
-	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -71,10 +70,10 @@ func calcSize(sizes []sizeAttr) int64 {
 			if !locked {
 				locked = true
 
-				start := time.Now()
+				// start := time.Now()
 				data.inodesMu.Lock()
-				dur := time.Since(start)
-				atomic.AddInt64(&waited3, dur.Nanoseconds())
+				// dur := time.Since(start)
+				// atomic.AddInt64(&waited3, dur.Nanoseconds())
 
 			}
 
@@ -249,10 +248,10 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 	dirContSize := calcSize(sizes)
 
 	// data.scanMu.Lock()
-	start := time.Now()
+	// start := time.Now()
 	data.scanMu.Lock()
-	dur := time.Since(start)
-	atomic.AddInt64(&waited1, dur.Nanoseconds())
+	// dur := time.Since(start)
+	// atomic.AddInt64(&waited1, dur.Nanoseconds())
 
 	if dirContSize > 0 {
 		for n := node; n != nil; n = n.Parent {
@@ -304,10 +303,10 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 
 	wg.Wait()
 
-	start = time.Now()
+	// start = time.Now()
 	data.scanMu.Lock()
-	dur = time.Since(start)
-	atomic.AddInt64(&waited, dur.Nanoseconds())
+	// dur = time.Since(start)
+	// atomic.AddInt64(&waited, dur.Nanoseconds())
 	// atomic.AddInt64(&waited, dur.Milliseconds())
 	node.Temp = 0
 	data.scanMu.Unlock()
