@@ -22,18 +22,22 @@ function filterTree() {
 }
 
 document.addEventListener("filter-update", filterTree)
-
-function sortTree() {
-    for (const [name, b] of Object.entries(branches)) {
-        updateBranch({ name, content: b.data, size: b.size }, false)
-    }
-}
-document.addEventListener("sorting-update", sortTree)
+document.addEventListener("sorting-update", filterTree)
 
 function setMax(data: DataBranch) {
-    if (data.name === "" && data.content[0].size > max) {
-        max = data.content[0].size
-        document.documentElement.style.setProperty("--max-size", (max / 100).toString())
+    // if (data.name === "" && data.content[0].size > max) {
+    if (data.name === "") {
+        let newMax = max
+        for (const e of data.content) {
+            if (e.size > newMax) newMax = e.size
+        }
+        if (newMax > max) {
+            max = newMax
+            document.documentElement.style.setProperty("--max-size", (max / 100).toString())
+        }
+
+        // max = data.content[0].size
+        // document.documentElement.style.setProperty("--max-size", (max / 100).toString())
     }
 }
 

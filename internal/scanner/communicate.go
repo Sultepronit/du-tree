@@ -1,7 +1,6 @@
 package scanner
 
 import (
-	"du-tree/internal/helpers"
 	"du-tree/internal/models"
 	"errors"
 	"fmt"
@@ -141,7 +140,8 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 	res := parseBranch(branch, true)
 	data.viewMu.Unlock()
 
-	helpers.SortBySizeThenName(res.Content)
+	// helpers.SortBySizeThenName(res.Content)
+	sortResults(res.Content, req.Filters.SortParams)
 
 	filterBranchCont(res, req.Limit, req.Filters)
 
@@ -176,7 +176,8 @@ func GetUpdate(req models.UpdateReq) []*models.Branch {
 		re[i] = parseBranch(b, true)
 		re[i].Name = r.Path
 
-		helpers.SortBySizeThenName(re[i].Content)
+		// helpers.SortBySizeThenName(re[i].Content)
+		sortResults(re[i].Content, req.Filters.SortParams)
 
 		filterBranchCont(re[i], r.Limit, req.Filters)
 	}

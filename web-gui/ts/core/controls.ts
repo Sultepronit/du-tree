@@ -242,6 +242,7 @@ async function filterUpdate() {
 }
 
 document.addEventListener("filter-update", filterUpdate)
+document.addEventListener("sorting-update", filterUpdate)
 
 function initUpdates() {
     updateList = [{ path: "", limit: baceLimit }]
