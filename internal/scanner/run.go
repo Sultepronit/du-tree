@@ -96,7 +96,6 @@ func calcSize(sizes []sizeAttr) int64 {
 	return sum
 }
 
-// func prepareDir(dirs []*dirNode, entry os.DirEntry, parent *dirNode, size int64, fullPath string, t int64) []*dirNode {
 func prepareDir(entry os.DirEntry, parent *dirNode, size int64, fullPath string, t int64) *dirNode {
 	if !entry.IsDir() {
 		// return dirs
@@ -112,9 +111,6 @@ func prepareDir(entry os.DirEntry, parent *dirNode, size int64, fullPath string,
 	}
 
 	status := explorer.CheckDirStatus(fullPath)
-	// if status == explorer.NotFound {
-	// 	return dirs
-	// }
 
 	switch status {
 	case explorer.NotFound:
@@ -124,24 +120,14 @@ func prepareDir(entry os.DirEntry, parent *dirNode, size int64, fullPath string,
 	case explorer.Forbidden:
 		dir.Temp = 0
 		dir.Locked = -1
-
-		// data.scanMu.Lock()
-		// fmt.Println("locked!")
-		// for p := parent; p != nil; p = p.Parent {
-		// 	p.Locked++
-		// }
-		// data.scanMu.Unlock()
 	}
 
-	// return append(dirs, &child)
 	return &dir
 }
 
 // var sem = make(chan struct{}, runtime.NumCPU()*3)
-
-var sem = make(chan struct{}, runtime.NumCPU()*2)
-
 // var sem = make(chan struct{}, runtime.NumCPU())
+var sem = make(chan struct{}, runtime.NumCPU()*2)
 
 func scanDir(ctx context.Context, path string, node *dirNode, options models.ReqOptions) error {
 	// fmt.Println("scanning:", path)
@@ -152,7 +138,6 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 	default:
 	}
 
-	// start := time.Now()
 	entries, err := handleReadDir(path, node)
 	if err != nil {
 		return err
@@ -160,7 +145,6 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 	if entries == nil {
 		return nil
 	}
-	// fmt.Println("read dir:", time.Since(start))
 
 	dirsOversized := make([]*dirNode, 0, len(entries))
 	locked := 0
@@ -189,7 +173,6 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 		}
 
 		if options.OneFS && stat != nil && stat.Dev != rootDev {
-			// fmt.Println("dev:", stat.Dev, entry.Name())
 			continue
 		}
 
@@ -197,7 +180,6 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 
 		sizeEtc := getSizeEtc(entry, info, stat, options.BlockSize, fullPath, options.CountLinks)
 
-		// dirsOversized = prepareDir(dirsOversized, entry, node, sizeEtc.size, fullPath, scanT)
 		child := prepareDir(entry, node, sizeEtc.size, fullPath, scanT)
 		if child != nil {
 			dirsOversized = append(dirsOversized, child)
@@ -219,35 +201,8 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 		}
 	}
 
-	// var dirContSize int64
-	// locked := false
-	// for _, s := range sizes {
-	// 	if s.ino != 0 {
-	// 		if !locked {
-	// 			locked = true
-	// 			data.inodesMu.Lock()
-	// 		}
-
-	// 		if data.devInodes[s.dev] == nil {
-	// 			data.devInodes[s.dev] = make(map[uint64]string)
-	// 			data.devInodes[s.dev][s.ino] = s.path
-	// 		} else if data.devInodes[s.dev][s.ino] == "" {
-	// 			data.devInodes[s.dev][s.ino] = s.path
-	// 		} else { // the inode is counted already
-	// 			continue
-	// 		}
-	// 	}
-
-	// 	dirContSize += s.size
-	// }
-
-	// if locked {
-	// 	data.inodesMu.Unlock()
-	// }
-
 	dirContSize := calcSize(sizes)
 
-	// data.scanMu.Lock()
 	// start := time.Now()
 	data.scanMu.Lock()
 	// dur := time.Since(start)
@@ -311,7 +266,5 @@ func scanDir(ctx context.Context, path string, node *dirNode, options models.Req
 	node.Temp = 0
 	data.scanMu.Unlock()
 
-	// helpers.TempPrinAsJson(data.result)
-	// helpers.TempPrinAsJson(data.devInodes)
 	return nil
 }

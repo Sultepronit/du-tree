@@ -91,21 +91,6 @@ func getBranch(path string) *viewNode {
 			target = next
 		} else {
 			target = createBranch(target, name)
-			// for _, dir := range target.Dirs {
-			// 	if dir.Name == name {
-			// 		// create branches if not exist
-			// 		if target.Branches == nil {
-			// 			target.Branches = make(map[string]*viewNode)
-			// 		}
-			// 		// create the target we need
-			// 		target.Branches[name] = &viewNode{
-			// 			dirNode: dir,
-			// 		}
-			// 		// set the target
-			// 		target = target.Branches[name]
-			// 		break
-			// 	}
-			// }
 		}
 	}
 	return target
@@ -148,15 +133,12 @@ func PresentDir(path string, req models.Request) (*models.Branch, error) {
 	return res, nil
 }
 
-func checkCanceled() bool {
-	// data.scanMu.RLock()
-	// defer data.scanMu.RUnlock()
-
-	if data.scanTree == nil {
-		return true
-	}
-	return data.cancel == nil && data.scanTree.Temp != 0
-}
+// func checkCanceled() bool {
+// 	if data.scanTree == nil {
+// 		return true
+// 	}
+// 	return data.cancel == nil && data.scanTree.Temp != 0
+// }
 
 func GetUpdate(req models.UpdateReq) []*models.Branch {
 	re := make([]*models.Branch, len(req.List))

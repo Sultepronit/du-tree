@@ -11,7 +11,7 @@ release/bundler: release/bundler.go
 
 bundle: release/bundler
 	@./release/bundler -v "$(V)"
-	@cp -r web-gui/icon.svg internal/embeded/dist
+	@cp -r web-ui/icon.svg internal/embeded/dist
 
 bin: bundle
 	CGO_ENABLED=0 go build -ldflags="-X '$(VAR_PATH)=$(V)'" -tags production -o du-tree .

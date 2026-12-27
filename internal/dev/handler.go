@@ -11,13 +11,13 @@ var fsHandler http.Handler
 var version = "~~"
 
 func InitDevHandlers(v string) {
-	go StartCSSWhatcher("./web-gui/style")
-	fsHandler = http.FileServer(http.Dir("./web-gui"))
+	go StartCSSWhatcher("./web-ui/style")
+	fsHandler = http.FileServer(http.Dir("./web-ui"))
 	version = v
 }
 
 func parseHtml() string {
-	htmlBytes, err := os.ReadFile("./web-gui/index.html")
+	htmlBytes, err := os.ReadFile("./web-ui/index.html")
 	if err != nil {
 		log.Printf("Error reading index.html: %v", err)
 		// http.Error(w, "Internal Server Error", http.StatusInternalServerError)

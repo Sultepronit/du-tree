@@ -24,9 +24,6 @@ type dirNode struct {
 	IsRemoved bool       `json:"isRemoved,omitempty"`
 }
 
-// func (n *dirNode) GetName() string { return n.Name }
-// func (n *dirNode) GetSize() int64  { return n.Size }
-
 type fileNode struct {
 	Name       string `json:"name"`
 	Size       int64  `json:"size"`

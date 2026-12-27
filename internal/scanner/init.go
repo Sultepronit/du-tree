@@ -102,8 +102,6 @@ func Init(req models.Request) (*models.Branch, error) {
 }
 
 func Stop() {
-	// data.scanMu.Lock()
-	// defer data.scanMu.Unlock()
 	data.viewMu.Lock()
 	defer data.viewMu.Unlock()
 

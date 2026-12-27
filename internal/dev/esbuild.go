@@ -11,7 +11,7 @@ import (
 func ParseTS() []byte {
 
 	result := api.Build(api.BuildOptions{
-		EntryPoints: []string{"./web-gui/ts/main-dev.ts"},
+		EntryPoints: []string{"./web-ui/ts/main-dev.ts"},
 		Bundle:      true,
 		Write:       false,
 		Target:      api.ES2022,
@@ -46,7 +46,7 @@ func ParseTS() []byte {
 
 func ParseCSS() []byte {
 	result := api.Build(api.BuildOptions{
-		EntryPoints: []string{"./web-gui/style/bundle.css"},
+		EntryPoints: []string{"./web-ui/style/bundle.css"},
 		Bundle:      true,
 		Write:       false,
 		Sourcemap:   api.SourceMapInline,

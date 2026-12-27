@@ -26,12 +26,12 @@ func main() {
 
 	result := api.Build(api.BuildOptions{
 		EntryPoints: []string{
-			"./web-gui/ts/main.ts",
-			"./web-gui/style/bundle.css",
+			"./web-ui/ts/main.ts",
+			"./web-ui/style/bundle.css",
 		},
 		// EntryPointsAdvanced: []api.EntryPoint{
 		// 	{
-		// 		InputPath:  "../web-gui/src/main.ts",
+		// 		InputPath:  "../web-ui/src/main.ts",
 		// 		OutputPath: fmt.Sprintf("app-v%s", version),
 		// 	},
 		// },
@@ -65,7 +65,7 @@ func main() {
 	// 	fmt.Printf("Output file: %s\n", file.Path)
 	// }
 
-	htmlBytes, err := os.ReadFile("./web-gui/index.html")
+	htmlBytes, err := os.ReadFile("./web-ui/index.html")
 	if err != nil {
 		panic("Error reading index.html: " + err.Error())
 	}
