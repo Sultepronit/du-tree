@@ -27,11 +27,12 @@ func CheckDirStatus(path string) DirStatus {
 		if os.IsPermission(err) {
 			return Forbidden
 		}
-		return NotFound
+		return NotFound // too simple?
 	}
 	defer f.Close()
 
-	names, err := f.Readdirnames(1)
+	// names, err := f.Readdirnames(1)
+	_, err = f.Readdirnames(1)
 	if err != nil {
 		if errors.Is(err, io.EOF) {
 			return Empty
@@ -42,9 +43,9 @@ func CheckDirStatus(path string) DirStatus {
 		return Forbidden
 	}
 
-	if len(names) == 0 {
-		return Empty
-	}
+	// if len(names) == 0 {
+	// 	return Empty
+	// }
 
 	return Ok
 }

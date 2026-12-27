@@ -35,8 +35,8 @@ type fileNode struct {
 	IsHardlink bool   `json:"isHardlink,omitempty"`
 }
 
-func (n *fileNode) GetName() string { return n.Name }
-func (n *fileNode) GetSize() int64  { return n.Size }
+// func (n *fileNode) GetName() string { return n.Name }
+// func (n *fileNode) GetSize() int64  { return n.Size }
 
 type viewDir struct {
 	*dirNode
@@ -65,4 +65,4 @@ type scanData struct {
 	viewTree   *viewNode
 }
 
-var data scanData
+// var data scanData

@@ -58,10 +58,10 @@ type UpdateReq struct {
 	} `json:"list"`
 }
 
-type SortNode interface {
-	GetName() string
-	GetSize() int64
-}
+// type SortNode interface {
+// 	GetName() string
+// 	GetSize() int64
+// }
 
 type Node struct {
 	Name        string  `json:"name"`
@@ -77,8 +77,8 @@ type Node struct {
 	IsNeglected bool    `json:"isNeglected,omitempty"`
 }
 
-func (n *Node) GetName() string { return n.Name }
-func (n *Node) GetSize() int64  { return n.Size }
+// func (n *Node) GetName() string { return n.Name }
+// func (n *Node) GetSize() int64  { return n.Size }
 
 type Branch struct {
 	Name         string  `json:"name"`

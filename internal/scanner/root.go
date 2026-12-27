@@ -8,11 +8,23 @@ import (
 	"log"
 	"os"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
 
+var nextID atomic.Int64
+
+var data scanData2
+
 var rootDev uint64
+
+func newID() int64 {
+	// return nextID.Add(1)
+	re := nextID.Add(1)
+	fmt.Println(re)
+	return re
+}
 
 func getRoot(target string) (size int64, err error) {
 	info, err := os.Lstat(target)
@@ -21,7 +33,7 @@ func getRoot(target string) (size int64, err error) {
 	}
 	if stat, ok := info.Sys().(*syscall.Stat_t); ok {
 		rootDev = stat.Dev
-		// fmt.Println("root dev:", rootDev)
+		data.rootDev = stat.Dev
 		return stat.Blocks * 512, nil
 	}
 
@@ -52,11 +64,17 @@ func Init(req models.Request) (*models.Branch, error) {
 		return nil, nil
 	}
 
+	nextID.Store(0)
+
 	data.request = req
 
-	data.scanTree = &dirNode{Temp: 2}
+	// data.scanTree = &dirNode{Temp: 2}
 	data.devInodes = make(map[uint64]map[uint64]string)
-	data.viewTree = &viewNode{dirNode: data.scanTree}
+	// data.viewTree = &viewNode{dirNode: data.scanTree}
+	// data.nodes = make(map[int64]*basicNode)
+	// data.dirs = make(map[int64]*dirInfo)
+	data.nodes = map[int64]*basicNode{0: {Type: "d"}}
+	data.dirs = map[int64]*dirInfo{0: {Temp: 2}}
 
 	data.hasStem = false
 	data.isCanceled = false
@@ -70,7 +88,10 @@ func Init(req models.Request) (*models.Branch, error) {
 			fmt.Println("init/getRootBlockSize:", err)
 		}
 		if req.Options.BlockSize {
-			data.scanTree.Size = rootSize
+			// data.scanTree.Size = rootSize
+			// fmt.Println(data.nodes)
+			// fmt.Println(data.nodes[0])
+			data.nodes[0].Size = rootSize
 		}
 
 	}
@@ -79,7 +100,9 @@ func Init(req models.Request) (*models.Branch, error) {
 	data.inodesMu.Unlock()
 
 	go func() {
-		err := scanDir(ctx, req.Path, data.scanTree, req.Options)
+		// err := scanDir(ctx, req.Path, data.scanTree, req.Options)
+		r := dirNode2{n: data.nodes[0], d: data.dirs[0]}
+		err := scanDir(ctx, req.Path, &r, req.Options)
 		if err != nil {
 			fmt.Println("init/scanDir:", err)
 		}
@@ -88,17 +111,20 @@ func Init(req models.Request) (*models.Branch, error) {
 		data.viewMu.Lock()
 		data.cancel = nil
 		// helpers.TempPrinAsJson(data.devInodes)
-		log.Printf("Total: %dB (%s)", data.scanTree.Size, time.Since(start))
+		// log.Printf("Total: %dB (%s)", data.scanTree.Size, time.Since(start))
+		log.Printf("Total: %dB (%s)", data.nodes[0].Size, time.Since(start))
 		// data.scanMu.Unlock()
+		// helpers.TempPrinAsJson(data.dirs)
+		// helpers.TempPrinAsJson(data.nodes)
 		data.viewMu.Unlock()
 		// fmt.Println(waited1/1000000, "ms")
 		// fmt.Println(waited/1000000, "ms")
 		// fmt.Println(waited3/1000000, "ms")
 	}()
 
-	// helpers.TempPrinAsJson(data.scanTree)
 	// time.Sleep(time.Millisecond * 100)
-	return PresentDir("", req)
+	// return PresentDir("", req)
+	return nil, nil
 }
 
 func Stop() {
