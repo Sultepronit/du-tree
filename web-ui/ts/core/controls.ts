@@ -1,7 +1,7 @@
 import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
-import type { DataBranch, DataNode, ReqOptions } from "../types"
+import type { DataBranch, DataNode, ReqOptions, Update } from "../types"
 import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
@@ -132,7 +132,9 @@ export async function initTree(path: string, initScan = true) {
         limit: baceLimit,
         options,
         filters: getFiltersEtc()
-    })) as DataNode
+        // })) as DataNode
+    })) as Update
+
     console.log(data)
     if (!data) {
         // one of cases -- dir without the access
@@ -141,7 +143,8 @@ export async function initTree(path: string, initScan = true) {
     }
 
     buildTree(data, path)
-    if (data.temp) initUpdates()
+    // if (data.temp) initUpdates()
+    if (false) initUpdates()
     else status.set("done")
 }
 document.addEventListener("scan-request", (e: CustomEvent) => {

@@ -45,7 +45,8 @@ func getRoot(target string) (size int64, err error) {
 // var waited int64
 // var waited3 int64
 
-func Init(req models.Request) (*models.Branch, error) {
+// func Init(req models.Request) (*models.Branch, error) {
+func Init(req models.Request) *Report {
 	if !strings.HasSuffix(req.Path, "/") {
 		req.Path += "/"
 	}
@@ -62,7 +63,8 @@ func Init(req models.Request) (*models.Branch, error) {
 	if data.cancel != nil {
 		log.Println("Previous scan is still running!")
 		// return?
-		return nil, nil
+		// return nil, nil
+		return nil
 	}
 
 	nextID.Store(0)
@@ -126,9 +128,10 @@ func Init(req models.Request) (*models.Branch, error) {
 		// fmt.Println(waited3/1000000, "ms")
 	}()
 
-	// time.Sleep(time.Millisecond * 100)
+	time.Sleep(time.Millisecond * 10)
 	// return PresentDir("", req)
-	return nil, nil
+	return Present(Request{[]reqBranch{{ID: 0}}, []int64{0}})
+	// return nil, nil
 }
 
 func Stop() {

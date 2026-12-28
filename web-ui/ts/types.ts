@@ -41,6 +41,22 @@ export type DataNode = {
     content?: DataNode[]
 }
 
+export type DirNode = {
+    id: number
+    name: string
+    size: number
+    modTime: number
+    scanTime: number
+    childrenCount: number
+    locked?: number
+    temp?: number
+    notFound?: true
+}
+
+export type Update = {
+    dirs?: DirNode[]
+}
+
 export type DataBranch = {
     name?: string
     size?: number

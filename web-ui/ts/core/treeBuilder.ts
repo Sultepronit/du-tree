@@ -1,5 +1,5 @@
 import formatSize from "../utils/formatSize"
-import type { DataNode, ViewNode, ViewBranch, DataBranch } from "../types"
+import type { DataNode, ViewNode, ViewBranch, DataBranch, Update, DirNode } from "../types"
 import { createLi, genLockedDetails, genTitle, genVoidLi, handleBytesExt } from "./treeTemplates"
 import { filterBranchCont, sortBranchCont } from "./filters"
 
@@ -382,42 +382,47 @@ export function updateTree(bNodes: DataBranch[]) {
 }
 
 let totalSizeVal = -7
-function updateTreeRoot(data: DataBranch) {
-    if (data?.size !== totalSizeVal) {
-        totalSize.title = `${data.size} B`
-        totalSize.textContent = formatSize(data.size)
-        totalSizeVal = data.size
+function updateTreeRoot(dirs: DirNode[]) {
+    const rootDir = dirs.find(d => d.id === 0) // or move to caller?..
+
+    if (rootDir?.size !== totalSizeVal) {
+        totalSize.title = `${rootDir.size} B`
+        totalSize.textContent = formatSize(rootDir.size)
+        totalSizeVal = rootDir.size
     }
 
-    if (data.temp) totalSize.parentElement.classList.add("temp")
+    if (rootDir.temp) totalSize.parentElement.classList.add("temp")
     else totalSize.parentElement.classList.remove("temp")
 
-    if (data.locked) {
+    if (rootDir.locked) {
         totalLocked.classList.remove("hidden")
-        totalLocked.textContent = data.locked.toString()
+        totalLocked.textContent = rootDir.locked.toString()
     } else {
         totalLocked.classList.add("hidden")
     }
 
-    if (data.temp || data.locked) totalSize.parentElement.classList.add("probably-bigger")
+    if (rootDir.temp || rootDir.locked) totalSize.parentElement.classList.add("probably-bigger")
     else totalSize.parentElement.classList.remove("probably-bigger")
 }
 
-export function buildTree(data: DataBranch, path: string) {
+// export function buildTree(data: DataBranch, path: string) {
+export function buildTree(data: Update, path: string) {
     rootPath = path
-    updateTreeRoot(data)
-    treeBlock.appendChild(createBranch(data, ""))
+    updateTreeRoot(data.dirs)
+    // treeBlock.appendChild(createBranch(data, ""))
 }
 
 export function simulateScan() {
-    updateTreeRoot({ name: "", size: 0, temp: 1 } as DataBranch)
+    // updateTreeRoot({ name: "", size: 0, temp: 1 } as DataBranch)
+    updateTreeRoot([{ id: 0, size: 0, temp: 1 }] as DirNode[])
 }
 
 export function resetTree() {
     branches = {}
     treeBlock.innerHTML = ""
     max = 1
-    updateTreeRoot({ name: "", size: -7 } as DataBranch)
+    // updateTreeRoot({ name: "", size: -7 } as DataBranch)
+    updateTreeRoot([{ id: 0, size: -7 }] as DirNode[])
     totalSize.title = ""
     totalSize.textContent = ""
 }

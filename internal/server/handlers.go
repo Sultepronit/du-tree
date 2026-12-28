@@ -58,10 +58,11 @@ func handleScan(w http.ResponseWriter, r *http.Request) {
 	}
 	// fmt.Println(req)
 
-	re, err := scanner.Init(req)
-	if err != nil {
-		log.Println("Scan failed:", err)
-	}
+	// re, err := scanner.Init(req)
+	// if err != nil {
+	// 	log.Println("Scan failed:", err)
+	// }
+	re := scanner.Init(req)
 	sendResult(w, re)
 }
 

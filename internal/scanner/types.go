@@ -46,6 +46,24 @@ import (
 // 	d *dirInfo
 // }
 
+type scanData3 struct {
+	rootDev uint64
+
+	scanMu sync.RWMutex
+	dirs   map[int64]*dirNode3
+	files  map[int64]*fileNode3
+
+	inodesMu  sync.RWMutex
+	devInodes map[uint64]map[uint64]string
+
+	viewMu     sync.RWMutex
+	request    models.Request
+	cancel     context.CancelFunc
+	isCanceled bool
+	hasStem    bool
+	viewTree   *viewNode
+}
+
 type fileNode3 struct {
 	ID       int64
 	Parent   *dirNode3 // dirs only?..
@@ -64,26 +82,62 @@ type dirNode3 struct {
 	Size        int64
 	ScanTime    int64
 	ModTime     int64
-	notFound    bool
 	ChildrenIds []int64
 	Locked      int
 	Temp        int8
+	notFound    bool
 }
 
-type scanData3 struct {
-	rootDev uint64
+type FileNode struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	Type        string `json:"type"`
+	Size        int64  `json:"size"`
+	ModTime     int64  `json:"modTime"`
+	ScanTime    int64  `json:"scanTime"`
+	LinkPath    string `json:"linkPath,omitempty"`
+	Nlink       uint64 `json:"nlink,omitempty"`
+	IsNeglected bool   `json:"isNeglected,omitempty"`
+}
 
-	scanMu sync.RWMutex
-	dirs   map[int64]*dirNode3
-	files  map[int64]*fileNode3
+type DirNode struct {
+	ID            int64  `json:"id"`
+	Name          string `json:"name"`
+	Size          int64  `json:"size"`
+	ModTime       int64  `json:"modTime"`
+	ScanTime      int64  `json:"scanTime"`
+	ChildrenCount int    `json:"childrenCount"`
+	Locked        int    `json:"locked,omitempty"`
+	Temp          int8   `json:"temp,omitempty"`
+	NotFound      bool   `json:"notFound,omitempty"`
+}
 
-	inodesMu  sync.RWMutex
-	devInodes map[uint64]map[uint64]string
+type Branch struct {
+	ID int64 `json:"id"`
+	// Name           string  `json:"name"`
+	// Size           int64   `json:"size"`
+	// Locked         int     `json:"locked,omitempty"`
+	// Temp           int8    `json:"temp,omitempty"`
+	// NotFound       bool    `json:"notFound,omitempty"`
+	IsFiltered bool `json:"isFiltered,omitempty"`
+	// ChildrenCount  int     `json:"childrenCount"`
+	ChildrenIds    []int64 `json:"childrenIds,omitempty"`
+	HiddenChildren int     `json:"hiddenChildren,omitempty"`
+	HiddenSize     int64   `json:"hiddenSize"`
+}
 
-	viewMu     sync.RWMutex
-	request    models.Request
-	cancel     context.CancelFunc
-	isCanceled bool
-	hasStem    bool
-	viewTree   *viewNode
+type reqBranch struct {
+	ID         int64 `json:"id"`
+	JustUpdate bool  `json:"justUpdate"`
+}
+
+type Request struct {
+	Branches []reqBranch `json:"branches"`
+	Nodes    []int64     `json:"nodes"`
+}
+
+type Report struct {
+	Branches []Branch   `json:"branches,omitempty"`
+	Dirs     []DirNode  `json:"dirs,omitempty"`
+	Files    []FileNode `json:"files,omitempty"`
 }
