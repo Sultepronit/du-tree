@@ -53,7 +53,28 @@ export type DirNode = {
     notFound?: true
 }
 
+export type DataBranch2 = {
+    id: number
+    temp?: number
+    isFiltered?: true
+    childrenIds?: number[]
+    hiddenChildren?: number
+    hiddenSize?: number
+}
+
+export type QueueBranch = {
+    id: number
+    limit: number
+    justUpdate: boolean
+}
+
+export type Queue = {
+    branches: QueueBranch[]
+    nodes: number[]
+}
+
 export type Update = {
+    branches?: DataBranch2[]
     dirs?: DirNode[]
 }
 

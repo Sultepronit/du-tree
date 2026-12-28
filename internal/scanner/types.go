@@ -117,7 +117,7 @@ type Branch struct {
 	// Name           string  `json:"name"`
 	// Size           int64   `json:"size"`
 	// Locked         int     `json:"locked,omitempty"`
-	// Temp           int8    `json:"temp,omitempty"`
+	Temp int8 `json:"temp,omitempty"`
 	// NotFound       bool    `json:"notFound,omitempty"`
 	IsFiltered bool `json:"isFiltered,omitempty"`
 	// ChildrenCount  int     `json:"childrenCount"`
@@ -126,14 +126,15 @@ type Branch struct {
 	HiddenSize     int64   `json:"hiddenSize"`
 }
 
-type reqBranch struct {
+type queueBranch struct {
 	ID         int64 `json:"id"`
+	Limit      int   `json:"limit"`
 	JustUpdate bool  `json:"justUpdate"`
 }
 
-type Request struct {
-	Branches []reqBranch `json:"branches"`
-	Nodes    []int64     `json:"nodes"`
+type Queue struct {
+	Branches []queueBranch `json:"branches"`
+	Nodes    []int64       `json:"nodes"`
 }
 
 type Report struct {

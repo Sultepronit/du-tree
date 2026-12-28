@@ -1,7 +1,7 @@
 import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
-import type { DataBranch, DataNode, ReqOptions, Update } from "../types"
+import type { DataBranch, DataNode, Queue, ReqOptions, Update } from "../types"
 import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
@@ -144,6 +144,7 @@ export async function initTree(path: string, initScan = true) {
 
     buildTree(data, path)
     // if (data.temp) initUpdates()
+    if (data?.branches[0].temp) initUpdates()
     if (false) initUpdates()
     else status.set("done")
 }
@@ -192,8 +193,10 @@ async function cancel() {
 }
 document.getElementById("cancel").addEventListener("click", cancel)
 
-let updateList = [] as { path: string; limit: number }[]
+// let updateList = [] as { path: string; limit: number }[]
 let updateFilterList = [] as { path: string; limit: number }[]
+
+const updateQueue = { branches: [], nodes: [] } as Queue
 
 async function update() {
     await new Promise(resolve => setTimeout(resolve, interval))
@@ -201,7 +204,8 @@ async function update() {
 
     const updates = await doFetch("/update", {
         filters: getFiltersEtc(),
-        list: updateList
+        // list: updateList
+        queue: updateQueue
     })
 
     // console.log(updates)
@@ -224,18 +228,6 @@ async function update() {
 }
 
 async function filterUpdate() {
-    // if (updateFilterList.length < 1) return
-    // const updates = await doFetch("/update", {
-    //     filters: getFilters(),
-    //     list: updateFilterList
-    // })
-
-    // if (!updates) {
-    //     return
-    // }
-
-    // updateTree(updates)
-    // sanitizeUpdateList(updates)
     for (const req of updateFilterList) {
         const data = (await doFetch("/dir", { ...req, filters: getFiltersEtc() })) as DataNode
         // console.log(data)

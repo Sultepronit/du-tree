@@ -130,7 +130,7 @@ func Init(req models.Request) *Report {
 
 	time.Sleep(time.Millisecond * 10)
 	// return PresentDir("", req)
-	return Present(Request{[]reqBranch{{ID: 0}}, []int64{0}})
+	return Present(Queue{[]queueBranch{{ID: 0}}, []int64{0}}, req)
 	// return nil, nil
 }
 
