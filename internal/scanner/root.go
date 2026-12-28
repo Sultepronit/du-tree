@@ -15,7 +15,8 @@ import (
 
 var nextID atomic.Int64
 
-var data scanData2
+// var data scanData2
+var data scanData3
 
 var rootDev uint64
 
@@ -71,10 +72,12 @@ func Init(req models.Request) (*models.Branch, error) {
 	// data.scanTree = &dirNode{Temp: 2}
 	data.devInodes = make(map[uint64]map[uint64]string)
 	// data.viewTree = &viewNode{dirNode: data.scanTree}
-	// data.nodes = make(map[int64]*basicNode)
-	// data.dirs = make(map[int64]*dirInfo)
-	data.nodes = map[int64]*basicNode{0: {Type: "d"}}
-	data.dirs = map[int64]*dirInfo{0: {Temp: 2}}
+
+	// data.nodes = map[int64]*basicNode{0: {Type: "d"}}
+	// data.dirs = map[int64]*dirInfo{0: {Temp: 2}}
+
+	data.dirs = map[int64]*dirNode3{0: {Temp: 2}}
+	data.files = make(map[int64]*fileNode3)
 
 	data.hasStem = false
 	data.isCanceled = false
@@ -91,7 +94,8 @@ func Init(req models.Request) (*models.Branch, error) {
 			// data.scanTree.Size = rootSize
 			// fmt.Println(data.nodes)
 			// fmt.Println(data.nodes[0])
-			data.nodes[0].Size = rootSize
+			// data.nodes[0].Size = rootSize
+			data.dirs[0].Size = rootSize
 		}
 
 	}
@@ -101,8 +105,8 @@ func Init(req models.Request) (*models.Branch, error) {
 
 	go func() {
 		// err := scanDir(ctx, req.Path, data.scanTree, req.Options)
-		r := dirNode2{n: data.nodes[0], d: data.dirs[0]}
-		err := scanDir(ctx, req.Path, &r, req.Options)
+		// r := dirNode2{n: data.dirs[0], d: data.dirs[0]}
+		err := scanDir(ctx, req.Path, data.dirs[0], req.Options)
 		if err != nil {
 			fmt.Println("init/scanDir:", err)
 		}
@@ -112,7 +116,7 @@ func Init(req models.Request) (*models.Branch, error) {
 		data.cancel = nil
 		// helpers.TempPrinAsJson(data.devInodes)
 		// log.Printf("Total: %dB (%s)", data.scanTree.Size, time.Since(start))
-		log.Printf("Total: %dB (%s)", data.nodes[0].Size, time.Since(start))
+		log.Printf("Total: %dB (%s)", data.dirs[0].Size, time.Since(start))
 		// data.scanMu.Unlock()
 		// helpers.TempPrinAsJson(data.dirs)
 		// helpers.TempPrinAsJson(data.nodes)

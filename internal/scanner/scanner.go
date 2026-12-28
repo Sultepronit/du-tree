@@ -16,31 +16,25 @@ import (
 )
 
 // func handleReadDir(path string, node *dirNode) ([]os.DirEntry, error) {
-func handleReadDir(path string, node *dirNode2) ([]os.DirEntry, error) {
+func handleReadDir(path string, theDir *dirNode3) ([]os.DirEntry, error) {
 	entries, err := os.ReadDir(path)
 	if err != nil {
 		if os.IsPermission(err) {
 			fmt.Println("no permission!")
 			data.scanMu.Lock()
-			// node.Locked = -1
-			// node.Temp = 0
-			node.d.Locked = -1
-			node.d.Temp = 0
+			theDir.Locked = -1
+			theDir.Temp = 0
 
-			// for p := node.Parent; p != nil; p = p.Parent {
-			for p := node.n.Parent; p != nil; p = p.Parent {
-				// p.Locked++
-				data.dirs[p.ID].Locked++
+			for p := theDir.Parent; p != nil; p = p.Parent {
+				p.Locked++
 			}
 			data.scanMu.Unlock()
 			return nil, nil
 		} else if os.IsNotExist(err) {
 			fmt.Println("Disappeared!", path)
 			data.scanMu.Lock()
-			// node.IsRemoved = true // TO DO!
-			// node.Temp = 0
-			node.n.notFound = true // TO DO!
-			node.d.Temp = 0
+			theDir.notFound = true // TO DO!
+			theDir.Temp = 0
 			data.scanMu.Unlock()
 			return nil, nil
 		}
@@ -131,17 +125,33 @@ func calcSize(sizes []sizeAttr) int64 {
 // 	return &dir
 // }
 
-func createNode(entry os.DirEntry, parent *basicNode, size int64, t int64) *basicNode {
-	re := basicNode{
-		ID:       newID(),
-		Parent:   parent,
-		Name:     entry.Name(),
-		Type:     "-",
-		Size:     size,
-		ScanTime: t,
+func createNode(entry os.DirEntry, parent *dirNode3, size int64, t int64) (int64, *dirNode3, *fileNode3) {
+	id := newID()
+	var d *dirNode3
+	var f *fileNode3
+
+	if entry.IsDir() {
+		d = &dirNode3{
+			ID:       id,
+			Parent:   parent,
+			Name:     entry.Name(),
+			Size:     size,
+			ScanTime: t,
+			Temp:     2,
+		}
+	} else {
+		id = -id
+		f = &fileNode3{
+			ID:       id,
+			Parent:   parent,
+			Name:     entry.Name(),
+			Type:     "-",
+			Size:     size,
+			ScanTime: t,
+		}
 	}
 
-	return &re
+	return id, d, f
 }
 
 // var sem = make(chan struct{}, runtime.NumCPU()*3)
@@ -149,7 +159,8 @@ func createNode(entry os.DirEntry, parent *basicNode, size int64, t int64) *basi
 var sem = make(chan struct{}, runtime.NumCPU()*2)
 
 // func scanDir(ctx context.Context, path string, node *dirNode, options models.ReqOptions) error {
-func scanDir(ctx context.Context, path string, node *dirNode2, options models.ReqOptions) error {
+// func scanDir(ctx context.Context, path string, node *dirNode2, options models.ReqOptions) error {
+func scanDir(ctx context.Context, path string, node *dirNode3, options models.ReqOptions) error {
 	// fmt.Println("scanning:", path)
 	select {
 	case <-ctx.Done():
@@ -161,17 +172,18 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 	entries, err := handleReadDir(path, node)
 	if err != nil {
 		return err
-	}
-	if entries == nil {
+	} else if entries == nil {
 		return nil
 	}
 
 	// dirsOversized := make([]*dirNode, 0, len(entries))
 	// locked := 0
 
-	children := make([]*basicNode, 0, len(entries))
+	// children := make([]*basicNode, 0, len(entries))
 	childrenIds := make([]int64, 0, len(entries))
-	dirs := make([]*dirNode2, 0, len(entries))
+	// dirs := make([]*dirNode2, 0, len(entries))
+	dirs := make([]*dirNode3, 0, len(entries))
+	files := make([]*fileNode3, 0, len(entries))
 
 	sizes := make([]sizeAttr, 0, len(entries))
 
@@ -203,6 +215,7 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 		// time.Sleep(time.Millisecond * 30)
 
 		sizeEtc := getSizeEtc(entry, info, stat, options.BlockSize, fullPath, options.CountLinks)
+		sizes = append(sizes, sizeEtc)
 
 		// child := prepareDir(entry, node, sizeEtc.size, fullPath, scanT)
 		// if child != nil {
@@ -211,18 +224,14 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 		// 		locked++
 		// 	}
 		// }
-		child := createNode(entry, node.n, sizeEtc.size, scanT)
-		children = append(children, child)
-		childrenIds = append(childrenIds, child.ID)
-		if entry.IsDir() {
-			child.Type = "d"
-			dirs = append(dirs, &dirNode2{
-				n: child,
-				d: &dirInfo{Temp: 2},
-			})
+		id, d, f := createNode(entry, node, sizeEtc.size, scanT)
+		childrenIds = append(childrenIds, id)
+		if d != nil {
+			dirs = append(dirs, d)
+		} else {
+			files = append(files, f)
 		}
 
-		sizes = append(sizes, sizeEtc)
 	}
 
 	// dirs := make([]*dirNode, len(dirsOversized))
@@ -243,7 +252,7 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 	// atomic.AddInt64(&waited1, dur.Nanoseconds())
 
 	if dirContSize > 0 {
-		for n := node.n; n != nil; n = n.Parent {
+		for n := node; n != nil; n = n.Parent {
 			n.Size += dirContSize
 		}
 	}
@@ -257,16 +266,16 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 	// node.Dirs = dirs
 	// node.ScanTime = scanT
 	// node.Temp = 1
-	node.n.ScanTime = scanT
-	node.d.ChildrenIds = childrenIds
-	node.d.Temp = 1
-
-	for _, c := range children {
-		data.nodes[c.ID] = c
-	}
+	node.ScanTime = scanT
+	node.ChildrenIds = childrenIds
+	node.Temp = 1
 
 	for _, d := range dirs {
-		data.dirs[d.n.ID] = d.d
+		data.dirs[d.ID] = d
+	}
+
+	for _, f := range files {
+		data.files[f.ID] = f
 	}
 
 	data.scanMu.Unlock()
@@ -275,7 +284,7 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 
 	// for _, child := range recursive {
 	for _, child := range dirs {
-		fullPath := filepath.Join(path, child.n.Name)
+		fullPath := filepath.Join(path, child.Name)
 		// err := scanDir(ctx, fullPath, child, options)
 		// if err != nil {
 		// 	return err
@@ -291,7 +300,7 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 				defer func() { <-sem }()
 				err := scanDir(ctx, fullPath, child, options)
 				if err != nil {
-					fmt.Println("run/ScanDir:", err)
+					fmt.Println("scanner/ScanDir:", err)
 				}
 			}()
 		default:
@@ -309,8 +318,7 @@ func scanDir(ctx context.Context, path string, node *dirNode2, options models.Re
 	// dur = time.Since(start)
 	// atomic.AddInt64(&waited, dur.Nanoseconds())
 	// atomic.AddInt64(&waited, dur.Milliseconds())
-	// node.Temp = 0
-	node.d.Temp = 0
+	node.Temp = 0
 	data.scanMu.Unlock()
 
 	return nil
