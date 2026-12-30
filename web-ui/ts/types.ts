@@ -65,7 +65,6 @@ export type DataBranch2 = {
 export type QueueBranch = {
     id: number
     limit: number
-    justUpdate: boolean
 }
 
 export type Queue = {

@@ -1,7 +1,7 @@
 import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
-import type { DataBranch, DataNode, Queue, ReqOptions, Update } from "../types"
+import type { DataBranch, DataNode, Queue, QueueBranch, ReqOptions, Update } from "../types"
 import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
@@ -144,9 +144,11 @@ export async function initTree(path: string, initScan = true) {
 
     buildTree(data, path)
     // if (data.temp) initUpdates()
-    if (data?.branches[0].temp) initUpdates()
-    if (false) initUpdates()
-    else status.set("done")
+    // if (data?.branches[0].temp) initUpdates()
+    // if (false) initUpdates()
+    // else status.set("done")
+    // update(data)
+    prepareQueue(data)
 }
 document.addEventListener("scan-request", (e: CustomEvent) => {
     initTree(e.detail)
@@ -197,6 +199,22 @@ document.getElementById("cancel").addEventListener("click", cancel)
 let updateFilterList = [] as { path: string; limit: number }[]
 
 const updateQueue = { branches: [], nodes: [] } as Queue
+// const updateQueue = null as Queue
+
+function prepareQueue(data: Update) {
+    const branchesQueue = [] as QueueBranch[]
+    for (const b of data.branches) {
+        if (b.temp) branchesQueue.push({ id: b.id })
+    }
+    if (branchesQueue.length < 1) {
+        status.set("done")
+        return
+    }
+
+    updateQueue.branches = branchesQueue
+
+    update()
+}
 
 async function update() {
     await new Promise(resolve => setTimeout(resolve, interval))
@@ -216,7 +234,7 @@ async function update() {
     }
 
     updateTree(updates)
-    sanitizeUpdateList(updates)
+    // sanitizeUpdateList(updates)
 
     if (!updates[0].temp) {
         // syncing = false
@@ -240,25 +258,27 @@ document.addEventListener("filter-update", filterUpdate)
 document.addEventListener("sorting-update", filterUpdate)
 
 function initUpdates() {
-    updateList = [{ path: "", limit: baceLimit }]
+    // updateList = [{ path: "", limit: baceLimit }]
+    updateQueue.branches = []
+    updateQueue.nodes = []
     updateFilterList = []
     interval = 200
     update()
 }
 
-function populateUpdateList(data: DataBranch, prePath: string, dirname: string) {
-    const path = prePath ? `${prePath}/${dirname}` : dirname
-    if (status.get() === "scanning" && data.temp) {
-        updateList.push({ path, limit: baceLimit })
-    }
-    if (data.isFiltered) {
-        updateFilterList.push({ path, limit: baceLimit })
-    }
-}
+// function populateUpdateList(data: DataBranch, prePath: string, dirname: string) {
+//     const path = prePath ? `${prePath}/${dirname}` : dirname
+//     if (status.get() === "scanning" && data.temp) {
+//         updateList.push({ path, limit: baceLimit })
+//     }
+//     if (data.isFiltered) {
+//         updateFilterList.push({ path, limit: baceLimit })
+//     }
+// }
 
-function sanitizeUpdateList(results: DataNode[]) {
-    updateList = updateList.filter((_, i) => !results[i] || results[i].temp)
-}
+// function sanitizeUpdateList(results: DataNode[]) {
+//     updateList = updateList.filter((_, i) => !results[i] || results[i].temp)
+// }
 
 async function addMore(button: HTMLButtonElement) {
     // const path = rootPath + button.dataset.path
@@ -276,8 +296,8 @@ async function addMore(button: HTMLButtonElement) {
     data.name = button.dataset.path
     updateBranch(data)
 
-    const branch = updateList.find(b => b.path === button.dataset.path)
-    if (branch) branch.limit = limit
+    // const branch = updateList.find(b => b.path === button.dataset.path)
+    // if (branch) branch.limit = limit
     const branch2 = updateFilterList.find(b => b.path === button.dataset.path)
     if (branch2) branch2.limit = limit
 }
@@ -322,7 +342,7 @@ async function unfoldDir(target: HTMLElement) {
             return
         }
 
-        populateUpdateList(data, dataset.path, dataset.name)
+        // populateUpdateList(data, dataset.path, dataset.name)
 
         const branch = createBranch(data, dataset.path)
         // if (branch) shoot.appendChild(branch)

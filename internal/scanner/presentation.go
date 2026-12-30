@@ -28,9 +28,6 @@ func presentBranches(rbs []queueBranch, req models.Request) []Branch {
 	for i, r := range rbs {
 		if d, ok := data.dirs[r.ID]; ok {
 			ids := d.ChildrenIds
-			// if len(ids) > req.Limit { // TO DO!!!
-			// 	ids = ids[:req.Limit]
-			// }
 			if len(ids) > 500 { // TO DO!!!
 				ids = ids[:500]
 			}

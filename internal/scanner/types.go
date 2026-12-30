@@ -127,14 +127,14 @@ type Branch struct {
 }
 
 type queueBranch struct {
-	ID         int64 `json:"id"`
-	Limit      int   `json:"limit"`
-	JustUpdate bool  `json:"justUpdate"`
+	ID    int64 `json:"id"`
+	Limit int   `json:"limit"`
 }
 
 type Queue struct {
-	Branches []queueBranch `json:"branches"`
-	Nodes    []int64       `json:"nodes"`
+	NewBranch bool          `json:"justUpdate"`
+	Branches  []queueBranch `json:"branches"`
+	Nodes     []int64       `json:"nodes"`
 }
 
 type Report struct {
