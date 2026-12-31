@@ -23,7 +23,7 @@ var rootDev uint64
 func newID() int64 {
 	// return nextID.Add(1)
 	re := nextID.Add(1)
-	fmt.Println(re)
+	// fmt.Println(re)
 	return re
 }
 

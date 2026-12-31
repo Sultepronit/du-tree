@@ -1,13 +1,16 @@
 package scanner
 
+import "fmt"
+
 func presentDirs(ids []int64) []DirNode {
-	re := make([]DirNode, len(ids))
-	for i, id := range ids {
+	re := make([]DirNode, 0, len(ids))
+	for _, id := range ids {
 		if id < 0 {
 			continue
 		}
 		if d, ok := data.dirs[id]; ok {
-			re[i] = DirNode{
+			// re[i] = DirNode{
+			re = append(re, DirNode{
 				ID:            d.ID,
 				Name:          d.Name,
 				Size:          d.Size,
@@ -17,7 +20,7 @@ func presentDirs(ids []int64) []DirNode {
 				Locked:        d.Locked,
 				Temp:          d.Temp,
 				NotFound:      d.notFound,
-			}
+			})
 		}
 	}
 
@@ -27,7 +30,7 @@ func presentDirs(ids []int64) []DirNode {
 func presentBranches(req UpdateReq2) ([]Branch, []int64) {
 	rbs := req.Queue.Branches
 	b := make([]Branch, len(rbs))
-	d := make([]int64, 10)
+	d := make([]int64, 0, 10)
 	for i, r := range rbs {
 		if bd, ok := data.dirs[r.ID]; ok {
 			ids := bd.ChildrenIds
@@ -41,15 +44,11 @@ func presentBranches(req UpdateReq2) ([]Branch, []int64) {
 				ChildrenIds: ids,
 			}
 
-			if !req.Queue.NewBranch {
+			if req.Queue.NewBranch {
 				continue
 			}
 
-			for _, id := range ids {
-				// if id >= 0 {
-				d = append(d, id)
-				// }
-			}
+			d = append(d, ids...) // good idea?
 		}
 	}
 
@@ -75,6 +74,7 @@ func Present(req UpdateReq2) *Report {
 	b, addDirs := presentBranches(req)
 	re.Branches = b
 	req.Queue.Nodes = append(req.Queue.Nodes, addDirs...)
+	fmt.Println(addDirs)
 	// re.Dirs = presentDirs(dids)
 	data.scanMu.RUnlock()
 
