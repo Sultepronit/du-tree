@@ -65,46 +65,46 @@ export function createBranch(data: Report, prePath: string): DocumentFragment {
 
     // const filtered = filterBranchCont(data)
 
-    const viewNodesIndex = new Map<string, ViewNode>()
+    //     const viewNodesIndex = new Map<string, ViewNode>()
 
-    const lis = [] as string[]
-    const path = prePath ? `${prePath}/${data.name}` : data.name
-    for (const n of filtered.content) {
-        viewNodesIndex.set(n.name, { data: n })
-        lis.push(createLi(n, path, rootPath))
-    }
+    //     const lis = [] as string[]
+    //     const path = prePath ? `${prePath}/${data.name}` : data.name
+    //     for (const n of filtered.content) {
+    //         viewNodesIndex.set(n.name, { data: n })
+    //         lis.push(createLi(n, path, rootPath))
+    //     }
 
-    const viewBranch = {
-        size: data.size,
-        data: data.content,
-        filtered: filtered.content,
-        // limit: baceLimit,
-        viewNodesIndex,
-        hiddenItems: filtered.hiddenItems,
-        hiddenSize: filtered.hiddenSize
-    } as ViewBranch
+    //     const viewBranch = {
+    //         size: data.size,
+    //         data: data.content,
+    //         filtered: filtered.content,
+    //         // limit: baceLimit,
+    //         viewNodesIndex,
+    //         hiddenItems: filtered.hiddenItems,
+    //         hiddenSize: filtered.hiddenSize
+    //     } as ViewBranch
 
-    viewBranch.hiddenSummary = {
-        data: {
-            name: genFilteredOutName(filtered.hiddenItems),
-            size: filtered.hiddenSize,
-            type: "_filt"
-        } as DataNode
-    }
-    branches[path] = viewBranch
-    // console.log("branches:", branches)
+    //     viewBranch.hiddenSummary = {
+    //         data: {
+    //             name: genFilteredOutName(filtered.hiddenItems),
+    //             size: filtered.hiddenSize,
+    //             type: "_filt"
+    //         } as DataNode
+    //     }
+    //     branches[path] = viewBranch
+    //     // console.log("branches:", branches)
 
-    lis.push(createLi(viewBranch.hiddenSummary.data, path, rootPath))
-    lis.push(`<li class="show-more" ${data.contentCount ? "" : "hidden"}>
-    <span class="so-far">${data.content.length}/${data.contentCount}</span>
-    <button name="add-more" data-path="${path}" data-limit="${baceLimit}">
-        Show more
-    </button>
-</li>`)
+    //     lis.push(createLi(viewBranch.hiddenSummary.data, path, rootPath))
+    //     lis.push(`<li class="show-more" ${data.contentCount ? "" : "hidden"}>
+    //     <span class="so-far">${data.content.length}/${data.contentCount}</span>
+    //     <button name="add-more" data-path="${path}" data-limit="${baceLimit}">
+    //         Show more
+    //     </button>
+    // </li>`)
 
-    templ.innerHTML = `<ul class="dir-content" data-path="${path}">${lis.join("")}</ul>`
+    //     templ.innerHTML = `<ul class="dir-content" data-path="${path}">${lis.join("")}</ul>`
 
-    templ.content.querySelector<HTMLElement>(".t_filt").hidden = !filtered.hiddenItems
+    //     templ.content.querySelector<HTMLElement>(".t_filt").hidden = !filtered.hiddenItems
 
     return templ.content
 }

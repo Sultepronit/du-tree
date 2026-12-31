@@ -24,25 +24,36 @@ func presentDirs(ids []int64) []DirNode {
 	return re
 }
 
-func presentBranches(req UpdateReq2) []Branch {
+func presentBranches(req UpdateReq2) ([]Branch, []int64) {
 	rbs := req.Queue.Branches
-	re := make([]Branch, len(rbs))
+	b := make([]Branch, len(rbs))
+	d := make([]int64, 10)
 	for i, r := range rbs {
-		if d, ok := data.dirs[r.ID]; ok {
-			ids := d.ChildrenIds
+		if bd, ok := data.dirs[r.ID]; ok {
+			ids := bd.ChildrenIds
 			if len(ids) > 500 { // TO DO!!!
 				ids = ids[:500]
 			}
 
-			re[i] = Branch{
-				ID:          d.ID,
-				Temp:        d.Temp,
+			b[i] = Branch{
+				ID:          bd.ID,
+				Temp:        bd.Temp,
 				ChildrenIds: ids,
+			}
+
+			if !req.Queue.NewBranch {
+				continue
+			}
+
+			for _, id := range ids {
+				// if id >= 0 {
+				d = append(d, id)
+				// }
 			}
 		}
 	}
 
-	return re
+	return b, d
 }
 
 // func Present(req Queue, req2 models.Request) *Report {
@@ -60,7 +71,10 @@ func Present(req UpdateReq2) *Report {
 
 	data.scanMu.RLock()
 	// re.Branches = presentBranches(req.Branches, req2)
-	re.Branches = presentBranches(req)
+	// re.Branches, addDirs := presentBranches(req)
+	b, addDirs := presentBranches(req)
+	re.Branches = b
+	req.Queue.Nodes = append(req.Queue.Nodes, addDirs...)
 	// re.Dirs = presentDirs(dids)
 	data.scanMu.RUnlock()
 
