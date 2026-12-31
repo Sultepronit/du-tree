@@ -1,7 +1,7 @@
 import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
-import type { DataBranch, DataNode, Queue, QueueBranch, ReqOptions, Update } from "../types"
+import type { DataBranch, DataNode, Queue, QueueBranch, ReqOptions, Report } from "../types"
 import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
@@ -125,15 +125,24 @@ export async function initTree(path: string, initScan = true) {
     const options = getOptions()
     setTemplateOptions(options)
 
-    const req = initScan ? "/scan" : "/dir"
-    // yes, if "/dir" case options mean nothing
-    const data = (await doFetch(req, {
-        path: initScan ? path : "",
-        limit: baceLimit,
-        options,
-        filters: getFiltersEtc()
-        // })) as DataNode
-    })) as Update
+    let data: Report
+    if (initScan) {
+        data = await doFetch("/scan", {
+            path,
+            limit: baceLimit,
+            options,
+            filters: getFiltersEtc()
+        })
+    } else {
+        data = await doFetch("/update", {
+            filters: getFiltersEtc(),
+            queue: {
+                newBranch: true,
+                branches: [{ id: 0, limit: baceLimit }],
+                nodes: [0]
+            } as Queue
+        })
+    }
 
     console.log(data)
     if (!data) {
@@ -148,7 +157,8 @@ export async function initTree(path: string, initScan = true) {
     // if (false) initUpdates()
     // else status.set("done")
     // update(data)
-    prepareQueue(data)
+    // prepareQueue(data)
+    initUpdates(data)
 }
 document.addEventListener("scan-request", (e: CustomEvent) => {
     initTree(e.detail)
@@ -201,10 +211,10 @@ let updateFilterList = [] as { path: string; limit: number }[]
 const updateQueue = { branches: [], nodes: [] } as Queue
 // const updateQueue = null as Queue
 
-function prepareQueue(data: Update) {
+function prepareQueue(data: Report) {
     const branchesQueue = [] as QueueBranch[]
     for (const b of data.branches) {
-        if (b.temp) branchesQueue.push({ id: b.id })
+        if (b.temp) branchesQueue.push({ id: b.id, limit: b.limit })
     }
     if (branchesQueue.length < 1) {
         status.set("done")
@@ -213,6 +223,11 @@ function prepareQueue(data: Update) {
 
     updateQueue.branches = branchesQueue
 
+    updateQueue.nodes.length = 0
+    for (const d of data.dirs) {
+        if (d.temp) updateQueue.nodes.push(d.id)
+    }
+
     update()
 }
 
@@ -220,29 +235,41 @@ async function update() {
     await new Promise(resolve => setTimeout(resolve, interval))
     if (interval < 900) interval += 100
 
-    const updates = await doFetch("/update", {
+    const data = await doFetch("/update", {
         filters: getFiltersEtc(),
         // list: updateList
         queue: updateQueue
     })
 
     // console.log(updates)
-    if (!updates) {
+    if (!data) {
         status.set("done")
         setCanceled()
         return
     }
 
-    updateTree(updates)
+    updateTree(data)
     // sanitizeUpdateList(updates)
 
-    if (!updates[0].temp) {
-        // syncing = false
-        status.set("done")
-        return
-    }
+    // if (!updates[0].temp) {
+    //     // syncing = false
+    //     status.set("done")
+    //     return
+    // }
 
-    update()
+    // update()
+    prepareQueue(data)
+}
+
+function initUpdates(data: Report) {
+    // console.log('init?')
+    // updateList = [{ path: "", limit: baceLimit }]
+    // updateQueue.branches = []
+    // updateQueue.nodes = []
+    // updateFilterList = []
+    interval = 200
+    // update()
+    prepareQueue(data)
 }
 
 async function filterUpdate() {
@@ -256,15 +283,6 @@ async function filterUpdate() {
 
 document.addEventListener("filter-update", filterUpdate)
 document.addEventListener("sorting-update", filterUpdate)
-
-function initUpdates() {
-    // updateList = [{ path: "", limit: baceLimit }]
-    updateQueue.branches = []
-    updateQueue.nodes = []
-    updateFilterList = []
-    interval = 200
-    update()
-}
 
 // function populateUpdateList(data: DataBranch, prePath: string, dirname: string) {
 //     const path = prePath ? `${prePath}/${dirname}` : dirname

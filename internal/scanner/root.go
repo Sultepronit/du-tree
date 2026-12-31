@@ -130,11 +130,18 @@ func Init(req models.Request) *Report {
 
 	time.Sleep(time.Millisecond * 10)
 	// return PresentDir("", req)
-	return Present(Queue{
-		true,
-		[]queueBranch{{ID: 0, Limit: req.Limit}},
-		[]int64{0},
-	}, req)
+	// return Present(Queue{
+	// 	true,
+	// 	[]queueBranch{{ID: 0, Limit: req.Limit}},
+	// 	[]int64{0},
+	// }, req)
+	return Present(UpdateReq2{
+		Filters: req.Filters,
+		Queue: Queue{
+			true,
+			[]queueBranch{{ID: 0, Limit: req.Limit}},
+			[]int64{0},
+		}})
 	// return nil, nil
 }
 

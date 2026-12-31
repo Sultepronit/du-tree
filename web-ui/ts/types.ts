@@ -41,42 +41,6 @@ export type DataNode = {
     content?: DataNode[]
 }
 
-export type DirNode = {
-    id: number
-    name: string
-    size: number
-    modTime: number
-    scanTime: number
-    childrenCount: number
-    locked?: number
-    temp?: number
-    notFound?: true
-}
-
-export type DataBranch2 = {
-    id: number
-    temp?: number
-    isFiltered?: true
-    childrenIds?: number[]
-    hiddenChildren?: number
-    hiddenSize?: number
-}
-
-export type QueueBranch = {
-    id: number
-    limit: number
-}
-
-export type Queue = {
-    branches: QueueBranch[]
-    nodes: number[]
-}
-
-export type Update = {
-    branches?: DataBranch2[]
-    dirs?: DirNode[]
-}
-
 export type DataBranch = {
     name?: string
     size?: number
@@ -109,4 +73,57 @@ export type ViewBranch = {
     store: DocumentFragment
     hiddenSummary?: ViewNode
     ul?: HTMLUListElement
+}
+
+// new!
+
+export type DirNode = {
+    id: number
+    name: string
+    size: number
+    modTime: number
+    scanTime: number
+    childrenCount: number
+    locked?: number
+    temp?: number
+    notFound?: true
+}
+
+export type FileNode = {
+    id: number
+    name: string
+    type: string
+    size: number
+    modTime: number
+    scanTime: number
+    linkPath: string
+    nlink: number
+    isNeglected: boolean
+}
+
+export type DataBranch2 = {
+    id: number
+    temp?: number
+    childrenIds?: number[]
+    limit: number
+    isFiltered?: true
+    hiddenChildren?: number
+    hiddenSize?: number
+}
+
+export type QueueBranch = {
+    id: number
+    limit: number
+}
+
+export type Queue = {
+    newBranch?: true
+    branches: QueueBranch[]
+    nodes: number[]
+}
+
+export type Report = {
+    branches?: DataBranch2[]
+    dirs?: DirNode[]
+    files?: FileNode[]
 }

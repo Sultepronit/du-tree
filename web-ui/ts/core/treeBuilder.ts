@@ -1,5 +1,5 @@
 import formatSize from "../utils/formatSize"
-import type { DataNode, ViewNode, ViewBranch, DataBranch, Update, DirNode } from "../types"
+import type { DataNode, ViewNode, ViewBranch, DataBranch, Report, DirNode } from "../types"
 import { createLi, genLockedDetails, genTitle, genVoidLi, handleBytesExt } from "./treeTemplates"
 import { filterBranchCont, sortBranchCont } from "./filters"
 
@@ -45,23 +45,25 @@ function genFilteredOutName(count: number) {
     return `${count} Filtered Out Item(s)`
 }
 
-export function createBranch(data: DataBranch, prePath: string): DocumentFragment {
+export function createBranch(data: Report, prePath: string): DocumentFragment {
     // console.log("new branch:", data)
     const templ = document.createElement("template")
-    if (!data?.content) {
-        if (data?.hiddenItems) {
-            data.content = []
-        } else {
-            templ.innerHTML = `<ul class="dir-content"></ul>`
-            return templ.content
-        }
-    }
 
-    setMax(data)
+    // TO REMOVE?
+    // if (!data?.content) {
+    //     if (data?.hiddenItems) {
+    //         data.content = []
+    //     } else {
+    //         templ.innerHTML = `<ul class="dir-content"></ul>`
+    //         return templ.content
+    //     }
+    // }
 
-    sortBranchCont(data)
+    // setMax(data)
 
-    const filtered = filterBranchCont(data)
+    // sortBranchCont(data)
+
+    // const filtered = filterBranchCont(data)
 
     const viewNodesIndex = new Map<string, ViewNode>()
 
@@ -372,13 +374,21 @@ export function updateBranch(inputData: DataBranch, newData = true) {
     // console.log(store.children)
 }
 
-export function updateTree(bNodes: DataBranch[]) {
-    updateTreeRoot(bNodes[0])
-    if (!bNodes[0].content) return
+// export function updateTree(bNodes: DataBranch[]) {
+//     updateTreeRoot(bNodes[0])
+//     if (!bNodes[0].content) return
 
-    for (const b of bNodes) {
-        updateBranch(b)
-    }
+//     for (const b of bNodes) {
+//         updateBranch(b)
+//     }
+// }
+export function updateTree(data: Report) {
+    updateTreeRoot(data.dirs)
+    // if (!bNodes[0].content) return
+
+    // for (const b of bNodes) {
+    //     updateBranch(b)
+    // }
 }
 
 let totalSizeVal = -7
@@ -406,10 +416,12 @@ function updateTreeRoot(dirs: DirNode[]) {
 }
 
 // export function buildTree(data: DataBranch, path: string) {
-export function buildTree(data: Update, path: string) {
+export function buildTree(data: Report, path: string) {
     rootPath = path
     updateTreeRoot(data.dirs)
-    // treeBlock.appendChild(createBranch(data, ""))
+    // we're expecting that data contains a single branch in array
+    // and relevant dirs & files, while inside the common plural package
+    treeBlock.appendChild(createBranch(data, ""))
 }
 
 export function simulateScan() {

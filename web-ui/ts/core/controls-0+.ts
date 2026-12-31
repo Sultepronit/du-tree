@@ -1,7 +1,7 @@
 import { doFetch } from "../api/fetch"
 import excluded from "./exclude"
 
-import type { DataBranch, DataNode, ReqOptions, Update } from "../types"
+import type { DataBranch, DataNode, ReqOptions, Report } from "../types"
 import { getFiltersEtc } from "./filters"
 import { disablePathInput, enablePathInput, handlePathInput } from "./pathInput"
 import {
@@ -133,7 +133,7 @@ export async function initTree(path: string, initScan = true) {
         options,
         filters: getFiltersEtc()
         // })) as DataNode
-    })) as Update
+    })) as Report
 
     console.log(data)
     if (!data) {

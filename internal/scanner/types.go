@@ -88,18 +88,6 @@ type dirNode3 struct {
 	notFound    bool
 }
 
-type FileNode struct {
-	ID          int64  `json:"id"`
-	Name        string `json:"name"`
-	Type        string `json:"type"`
-	Size        int64  `json:"size"`
-	ModTime     int64  `json:"modTime"`
-	ScanTime    int64  `json:"scanTime"`
-	LinkPath    string `json:"linkPath,omitempty"`
-	Nlink       uint64 `json:"nlink,omitempty"`
-	IsNeglected bool   `json:"isNeglected,omitempty"`
-}
-
 type DirNode struct {
 	ID            int64  `json:"id"`
 	Name          string `json:"name"`
@@ -112,6 +100,18 @@ type DirNode struct {
 	NotFound      bool   `json:"notFound,omitempty"`
 }
 
+type FileNode struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	Type        string `json:"type"`
+	Size        int64  `json:"size"`
+	ModTime     int64  `json:"modTime"`
+	ScanTime    int64  `json:"scanTime"`
+	LinkPath    string `json:"linkPath,omitempty"`
+	Nlink       uint64 `json:"nlink,omitempty"`
+	IsNeglected bool   `json:"isNeglected,omitempty"`
+}
+
 type Branch struct {
 	ID int64 `json:"id"`
 	// Name           string  `json:"name"`
@@ -119,9 +119,10 @@ type Branch struct {
 	// Locked         int     `json:"locked,omitempty"`
 	Temp int8 `json:"temp,omitempty"`
 	// NotFound       bool    `json:"notFound,omitempty"`
-	IsFiltered bool `json:"isFiltered,omitempty"`
 	// ChildrenCount  int     `json:"childrenCount"`
 	ChildrenIds    []int64 `json:"childrenIds,omitempty"`
+	Limit          int     `json:"limit"`
+	IsFiltered     bool    `json:"isFiltered,omitempty"`
 	HiddenChildren int     `json:"hiddenChildren,omitempty"`
 	HiddenSize     int64   `json:"hiddenSize"`
 }
@@ -132,13 +133,18 @@ type queueBranch struct {
 }
 
 type Queue struct {
-	NewBranch bool          `json:"justUpdate"`
+	NewBranch bool          `json:"newBranch"`
 	Branches  []queueBranch `json:"branches"`
 	Nodes     []int64       `json:"nodes"`
 }
 
+type UpdateReq2 struct {
+	Filters models.ReqFilters `json:"filters"`
+	Queue   Queue             `json:"queue"`
+}
+
 type Report struct {
 	Branches []Branch   `json:"branches,omitempty"`
-	Dirs     []DirNode  `json:"dirs,omitempty"`
+	Dirs     []DirNode  `json:"dirs",omitempty`
 	Files    []FileNode `json:"files,omitempty"`
 }
