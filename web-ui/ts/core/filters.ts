@@ -1,5 +1,5 @@
 import { sortByModTimeThanName, sortByName, sortBySizeThanName } from "../helpers/sort"
-import type { DataBranch, DataNode } from "../types"
+import type { CacheBranch, DataBranch, DataNode } from "../types"
 
 const filtersForm = document.getElementById("filters") as HTMLFormElement
 const sortingForm = document.getElementById("sorting") as HTMLFormElement
@@ -119,24 +119,23 @@ export function sortBranchCont(branch: DataBranch) {
     }
 }
 
-export function filterBranchCont(branch: DataBranch): DataBranch {
+// export function filterBranchCont(branch: DataBranch): DataBranch {
+export function filterBranchCont(branch: CacheBranch): CacheBranch {
     if (!filters) return branch
-    if (branch.isFiltered) return branch
+    // if (branch.isFiltered) return branch // to make sure!
+
+    // const re = {
+    //     content: [] as DataNode[],
+    //     hiddenItems: branch.content.length,
+    //     hiddenSize: 0
+    // }
 
     const re = {
-        content: [] as DataNode[],
+        content: [],
         hiddenItems: branch.content.length,
         hiddenSize: 0
-    }
+    } as CacheBranch
 
-    // const moreThan = filters?.moreThan?.value ? (branch.size * filters.moreThan.value) / 100 : -1
-    // let moreThan = -1
-    // if (filters?.moreThan?.value) {
-    //     moreThan =
-    //         filters.moreThan.unit === "parent %"
-    //             ? branch.size * filters.moreThan.value
-    //             : filters.moreThan.value
-    // }
     const moreThan =
         filters.moreThan.unit === "parent %"
             ? branch.size * filters.moreThan.value

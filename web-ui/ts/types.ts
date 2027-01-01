@@ -77,16 +77,29 @@ export type ViewBranch = {
 
 // new!
 
+export type CacheBranch = {
+    id: number
+    size: number
+    content: (DirNode | FileNode)[]
+    hiddenItems?: number
+    hiddenSize?: number
+}
+
 export type DirNode = {
     id: number
     name: string
     size: number
     modTime: number
     scanTime: number
-    childrenCount: number
     locked?: number
+    isEmpty?: true
     temp?: number
     notFound?: true
+
+    // to shut up TS!
+    type?: string
+    nlink?: number
+    isNeglected?: boolean
 }
 
 export type FileNode = {
@@ -99,11 +112,16 @@ export type FileNode = {
     linkPath: string
     nlink: number
     isNeglected: boolean
+
+    // to shut up TS!
+    locked?: number
+    temp?: number
 }
 
 export type DataBranch2 = {
     id: number
     temp?: number
+    childrenCount: number
     childrenIds?: number[]
     limit: number
     isFiltered?: true

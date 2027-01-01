@@ -89,15 +89,16 @@ type dirNode3 struct {
 }
 
 type DirNode struct {
-	ID            int64  `json:"id"`
-	Name          string `json:"name"`
-	Size          int64  `json:"size"`
-	ModTime       int64  `json:"modTime"`
-	ScanTime      int64  `json:"scanTime"`
-	ChildrenCount int    `json:"childrenCount"`
-	Locked        int    `json:"locked,omitempty"`
-	Temp          int8   `json:"temp,omitempty"`
-	NotFound      bool   `json:"notFound,omitempty"`
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Size     int64  `json:"size"`
+	ModTime  int64  `json:"modTime"`
+	ScanTime int64  `json:"scanTime"`
+	// ChildrenCount int    `json:"childrenCount"`
+	Locked   int  `json:"locked,omitempty"`
+	IsEmpty  bool `json:"isEmpty,omitempty"`
+	Temp     int8 `json:"temp,omitempty"`
+	NotFound bool `json:"notFound,omitempty"`
 }
 
 type FileNode struct {
@@ -119,7 +120,7 @@ type Branch struct {
 	// Locked         int     `json:"locked,omitempty"`
 	Temp int8 `json:"temp,omitempty"`
 	// NotFound       bool    `json:"notFound,omitempty"`
-	// ChildrenCount  int     `json:"childrenCount"`
+	ChildrenCount  int     `json:"childrenCount"`
 	ChildrenIds    []int64 `json:"childrenIds,omitempty"`
 	Limit          int     `json:"limit"`
 	IsFiltered     bool    `json:"isFiltered,omitempty"`

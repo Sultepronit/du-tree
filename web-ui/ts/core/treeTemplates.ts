@@ -1,5 +1,5 @@
 import formatTime from "../helpers/formatTime"
-import type { DataBranch, DataNode, ReqOptions } from "../types"
+import type { DataBranch, DataNode, DirNode, FileNode, ReqOptions } from "../types"
 import formatSize from "../utils/formatSize"
 
 let options = {} as ReqOptions
@@ -7,7 +7,12 @@ export function setOptions(val: ReqOptions) {
     options = val
 }
 
-export function genLockedDetails(node: DataNode) {
+export function genFilteredOutName(count: number) {
+    return `${count} Filtered Out Item(s)`
+}
+
+// export function genLockedDetails(node: DataNode) {
+export function genLockedDetails(node: DirNode) {
     const re = []
     if (node.locked === -1) {
         re.push(`\nYou have no read rights for this dir`)
@@ -25,7 +30,8 @@ const specialTypes = {
     D: "Device"
 }
 
-export function genTitle(data: DataNode, path: string, rootPath: string) {
+// export function genTitle(data: DataNode, path: string, rootPath: string) {
+export function genTitle(data: DirNode | FileNode, path: string, rootPath: string) {
     if (data.type === "_filt") {
         // return ""
         return `${data.name}\nLocation: ${rootPath}${path}`
@@ -33,20 +39,21 @@ export function genTitle(data: DataNode, path: string, rootPath: string) {
 
     const title = [`Name: ${data.name}`, `Location: ${rootPath}${path}`]
 
-    if (data.linkPath) {
-        title.push(
-            data.type === "Lbrk"
-                ? `Broken soft link to: ${data.linkPath}`
-                : data.type === "Lperm-file"
-                  ? `Soft link (Target hidden: permission denied).`
-                  : data.type === "Lperm-target"
-                    ? `Soft link to: ${data.linkPath} (Target inaccessible: permission denied).`
-                    : `Soft link to: ${data.linkPath}`
-        )
-    }
+    // if (data.linkPath) {
+    //     title.push(
+    //         data.type === "Lbrk"
+    //             ? `Broken soft link to: ${data.linkPath}`
+    //             : data.type === "Lperm-file"
+    //               ? `Soft link (Target hidden: permission denied).`
+    //               : data.type === "Lperm-target"
+    //                 ? `Soft link to: ${data.linkPath} (Target inaccessible: permission denied).`
+    //                 : `Soft link to: ${data.linkPath}`
+    //     )
+    // }
 
-    const t = data.linkPath ? data.type.slice(1) : data.type
-    const st = specialTypes[t]
+    // const t = data.linkPath ? data.type.slice(1) : data.type
+    // const st = specialTypes[t]
+    const st = specialTypes[data.type]
     if (st) title.push(`File type: ${st}`)
 
     title.push(
@@ -68,7 +75,7 @@ export function genTitle(data: DataNode, path: string, rootPath: string) {
     }
 
     if (data.locked) {
-        title.push(...genLockedDetails(data))
+        title.push(...genLockedDetails(data as DirNode))
     }
 
     return title.join("\n")
@@ -78,8 +85,9 @@ export function handleBytesExt(data: DataNode | DataBranch) {
     return formatSize(data.size, data.temp > 0 || data.locked !== undefined)
 }
 
-export function createLi(data: DataNode, path: string, rootPath: string): string {
-    const type = data.type[0] === "L" ? `link t${data.type.slice(1)}` : `t${data.type}`
+export function createLi(data: DirNode | FileNode, path: string, rootPath: string): string {
+    // const type = data.type[0] === "L" ? `link t${data.type.slice(1)}` : `t${data.type}`
+    const type = data.id < 0 ? `t${data.type}` : "td"
 
     const classes = [`shoot ${type}`]
     if (data.locked) {

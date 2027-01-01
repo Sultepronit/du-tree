@@ -1,5 +1,14 @@
 import formatSize from "../utils/formatSize"
-import type { DataNode, ViewNode, ViewBranch, DataBranch, Report, DirNode } from "../types"
+import type {
+    DataNode,
+    ViewNode,
+    ViewBranch,
+    DataBranch,
+    Report,
+    DirNode,
+    FileNode,
+    CacheBranch
+} from "../types"
 import { createLi, genLockedDetails, genTitle, genVoidLi, handleBytesExt } from "./treeTemplates"
 import { filterBranchCont, sortBranchCont } from "./filters"
 
@@ -8,12 +17,17 @@ const totalLocked = document.getElementById("lock-widget") as HTMLDivElement
 const treeBlock = document.getElementById("tree")!
 
 const baceLimit = 50
+let rootPath = ""
 
 let max = 1
 
 let branches = {} as Record<string, ViewBranch>
-
-let rootPath = ""
+// const dirs = new Map<number, DirNode>()
+// const files = new Map<number, FileNode>()
+const cache = {
+    dirs: new Map<number, DirNode>(),
+    files: new Map<number, FileNode>()
+}
 
 function filterTree() {
     for (const [name, b] of Object.entries(branches)) {
@@ -41,14 +55,31 @@ function setMax(data: DataBranch) {
     }
 }
 
-function genFilteredOutName(count: number) {
-    return `${count} Filtered Out Item(s)`
+function cacheNodes(data: Report) {
+    for (const d of data.dirs) {
+        cache.dirs.set(d.id, d)
+    }
+
+    for (const f of data.files) {
+        cache.files.set(f.id, f)
+    }
 }
 
 export function createBranch(data: Report, prePath: string): DocumentFragment {
-    // console.log("new branch:", data)
-    const templ = document.createElement("template")
+    console.log("new branch:", data)
 
+    cacheNodes(data)
+    console.log(cache)
+
+    const dataBranch = data.branches[0]
+    const theDir = cache.dirs.get(dataBranch.id)
+    const cacheBranch = {
+        id: dataBranch.id,
+        size: theDir.size,
+        content: []
+    } as CacheBranch
+
+    const templ = document.createElement("template")
     // TO REMOVE?
     // if (!data?.content) {
     //     if (data?.hiddenItems) {
@@ -59,52 +90,68 @@ export function createBranch(data: Report, prePath: string): DocumentFragment {
     //     }
     // }
 
+    // const content = [] as (DirNode | FileNode)[]
+    for (const id of dataBranch.childrenIds) {
+        // if (id < 0) content.push(cache.files.get(id))
+        // else content.push(cache.dirs.get(id))
+        cacheBranch.content.push(id < 0 ? cache.files.get(id) : cache.dirs.get(id))
+    }
+    console.log(cacheBranch.content)
+
     // setMax(data)
 
     // sortBranchCont(data)
 
     // const filtered = filterBranchCont(data)
+    const filtered = filterBranchCont(cacheBranch)
 
-    //     const viewNodesIndex = new Map<string, ViewNode>()
+    // const viewNodesIndex = new Map<string, ViewNode>()
 
-    //     const lis = [] as string[]
-    //     const path = prePath ? `${prePath}/${data.name}` : data.name
-    //     for (const n of filtered.content) {
-    //         viewNodesIndex.set(n.name, { data: n })
-    //         lis.push(createLi(n, path, rootPath))
-    //     }
+    const lis = [] as string[]
+    // const path = prePath ? `${prePath}/${data.name}` : data.name
+    const path = prePath
+    for (const n of filtered.content) {
+        // viewNodesIndex.set(n.name, { data: n })
+        lis.push(createLi(n, path, rootPath))
+    }
 
-    //     const viewBranch = {
-    //         size: data.size,
-    //         data: data.content,
-    //         filtered: filtered.content,
-    //         // limit: baceLimit,
-    //         viewNodesIndex,
-    //         hiddenItems: filtered.hiddenItems,
-    //         hiddenSize: filtered.hiddenSize
-    //     } as ViewBranch
+    // const viewBranch = {
+    //     size: data.size,
+    //     data: data.content,
+    //     filtered: filtered.content,
+    //     // limit: baceLimit,
+    //     viewNodesIndex,
+    //     hiddenItems: filtered.hiddenItems,
+    //     hiddenSize: filtered.hiddenSize
+    // } as ViewBranch
 
-    //     viewBranch.hiddenSummary = {
-    //         data: {
-    //             name: genFilteredOutName(filtered.hiddenItems),
-    //             size: filtered.hiddenSize,
-    //             type: "_filt"
-    //         } as DataNode
-    //     }
-    //     branches[path] = viewBranch
-    //     // console.log("branches:", branches)
+    // viewBranch.hiddenSummary = {
+    //     data: {
+    //         name: genFilteredOutName(filtered.hiddenItems),
+    //         size: filtered.hiddenSize,
+    //         type: "_filt"
+    //     } as DataNode
+    // }
+    // branches[path] = viewBranch
+    // console.log("branches:", branches)
 
-    //     lis.push(createLi(viewBranch.hiddenSummary.data, path, rootPath))
-    //     lis.push(`<li class="show-more" ${data.contentCount ? "" : "hidden"}>
+    // lis.push(createLi(viewBranch.hiddenSummary.data, path, rootPath))
+    // lis.push(`<li class="show-more" ${data.contentCount ? "" : "hidden"}>
     //     <span class="so-far">${data.content.length}/${data.contentCount}</span>
     //     <button name="add-more" data-path="${path}" data-limit="${baceLimit}">
     //         Show more
     //     </button>
     // </li>`)
+    lis.push(`<li class="show-more" ${dataBranch.childrenCount ? "" : "hidden"}>
+        <span class="so-far">${filtered.content.length}/${dataBranch.childrenCount}</span>
+        <button name="add-more" data-path="${path}" data-limit="${baceLimit}">
+            Show more
+        </button>
+    </li>`)
 
-    //     templ.innerHTML = `<ul class="dir-content" data-path="${path}">${lis.join("")}</ul>`
+    templ.innerHTML = `<ul class="dir-content" data-path="${path}">${lis.join("")}</ul>`
 
-    //     templ.content.querySelector<HTMLElement>(".t_filt").hidden = !filtered.hiddenItems
+    // templ.content.querySelector<HTMLElement>(".t_filt").hidden = !filtered.hiddenItems
 
     return templ.content
 }
